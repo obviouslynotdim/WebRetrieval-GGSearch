@@ -1,11 +1,14 @@
 """Inverted index over the cleaned articles.
 
-Two fields:
-  title  just the headline (used later for the title boost)
-  all    headline + article text (what plain BM25 searches)
+Fields:
+  title        just the headline (for the title boost)
+  all          headline + article text (what plain BM25 searches)
+  title+alias  same two, but tokenized with the nickname list, so
+  all+alias    "Rex Regum Qeon" and "RRQ" are the same token
 
-Each field maps term -> (doc numbers, term counts) as numpy arrays, plus
-the length of every document in that field. Saved with pickle.
+Keeping both versions lets us compare with and without nicknames on the
+same index. Each field maps term -> (doc numbers, term counts) as numpy
+arrays, plus the length of every document in that field. Saved with pickle.
 
     python -m ggsearch.index
 """
@@ -16,21 +19,23 @@ from pathlib import Path
 
 import numpy as np
 
+from ggsearch.aliases import Aliases
 from ggsearch.text import tokenize
 
 ROOT = Path(__file__).resolve().parents[1]
 ARTICLES = ROOT / "data" / "processed" / "articles.jsonl"
 INDEX_PATH = ROOT / "data" / "index" / "bm25.pkl"
 
-FIELDS = ("title", "all")
+FIELDS = ("title", "all", "title+alias", "all+alias")
 META = ("id", "url", "title", "source", "game", "kind", "date", "cluster_id", "is_rep")
 
 
 class Index:
-    def __init__(self, docs, postings, lengths):
+    def __init__(self, docs, postings, lengths, aliases):
         self.docs = docs            # list of article metadata, position = doc number
         self.postings = postings    # field -> term -> (doc numbers, counts)
         self.lengths = lengths      # field -> np.array of token counts per doc
+        self.aliases = aliases      # the nickname list the +alias fields were built with
         self.avg_length = {f: float(lengths[f].mean()) if len(docs) else 0.0 for f in lengths}
 
         # columns for fast filtering in search
@@ -46,17 +51,23 @@ class Index:
         return 0 if p is None else len(p[0])
 
     @classmethod
-    def build(cls, articles):
+    def build(cls, articles, aliases=None):
+        aliases = aliases or Aliases.load()
         docs = []
         raw = {f: defaultdict(lambda: ([], [])) for f in FIELDS}
         lengths = {f: [] for f in FIELDS}
 
         for n, art in enumerate(articles):
             docs.append({k: art.get(k) for k in META})
-            title_tokens = tokenize(art["title"])
-            field_tokens = {"title": title_tokens, "all": title_tokens + tokenize(art["text"])}
-
-            for field, toks in field_tokens.items():
+            title = tokenize(art["title"])
+            title_a = tokenize(art["title"], aliases)
+            fields = {
+                "title": title,
+                "all": title + tokenize(art["text"]),
+                "title+alias": title_a,
+                "all+alias": title_a + tokenize(art["text"], aliases),
+            }
+            for field, toks in fields.items():
                 lengths[field].append(len(toks))
                 for term, count in Counter(toks).items():
                     ids, counts = raw[field][term]
@@ -68,12 +79,12 @@ class Index:
             for f, terms in raw.items()
         }
         lengths = {f: np.array(v, dtype=np.int32) for f, v in lengths.items()}
-        return cls(docs, postings, lengths)
+        return cls(docs, postings, lengths, aliases)
 
     def save(self, path=INDEX_PATH):
         path.parent.mkdir(parents=True, exist_ok=True)
         with open(path, "wb") as f:
-            pickle.dump((self.docs, self.postings, self.lengths), f, protocol=pickle.HIGHEST_PROTOCOL)
+            pickle.dump((self.docs, self.postings, self.lengths, self.aliases), f, protocol=pickle.HIGHEST_PROTOCOL)
 
     @classmethod
     def load(cls, path=INDEX_PATH):

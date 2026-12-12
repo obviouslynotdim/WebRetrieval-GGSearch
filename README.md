@@ -104,8 +104,27 @@ shows one article per story (`cluster_id`).
 The tokenizer (`ggsearch/text.py`) lowercases, strips accents and drops a short stopword
 list. No stemming, since it breaks team and player names.
 
-This is the baseline. Team nicknames, title boost and freshness come next and get
-compared against it.
+### Ranking tweaks
+
+On top of BM25, each one can be switched on or off (`Config` in `ggsearch/search.py`):
+
+| Tweak | What it does |
+|---|---|
+| nicknames | `ggsearch/aliases.tsv` maps names to one token in articles and queries, so "RRQ" = "Rex Regum Qeon", "TI" = "The International". Team-editable; rebuild the index after changing it |
+| title boost | adds 0.5 x BM25 on the headline |
+| freshness | only when the query sounds recent ("latest", "last night", "this week"...): score x (1 + 2 x 0.5^(age / 365 days)), and those words aren't searched for. "Now" is the newest article we have |
+| game hint | a query clearly about one game ("dota", "MPL", "VCT", "TI12", "M5") halves the score of other games |
+
+Named combinations used in the evaluation (`--run`): `bm25`, `alias`, `title`, `fresh`,
+`fresh_always`, `game`, `full` (the default).
+
+```bash
+python -m ggsearch.search "latest dota 2 roster changes" --run bm25
+python -m ggsearch.search "latest dota 2 roster changes" --run full
+```
+
+The nickname list is hand-made for now. Liquipedia's robots.txt asks crawlers not to use
+its API, so we didn't pull names from there automatically.
 
 Full pipeline after a crawl:
 

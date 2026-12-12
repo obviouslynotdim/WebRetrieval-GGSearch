@@ -1,0 +1,58 @@
+# Team, tournament and game nicknames.
+#
+# canonical <TAB> game <TAB> other names, separated by |
+#
+# Every name on a line is turned into the canonical token, in articles and
+# in queries, so "Rex Regum Qeon" and "RRQ" match each other. Longest match
+# wins, so "fnatic onic ph" becomes onic but "fnatic" alone stays fnatic.
+# game is mlbb, dota2, valorant or any. It's used as a hint: a query that
+# mentions a dota2-only name ranks other games lower.
+#
+# Starting list, hand-made. Add to it (Liquipedia team pages are a good place
+# to check names) and rebuild the index.
+
+# games and tournaments
+mlbb	mlbb	mobile legends bang bang|mobile legends|ml bb
+mpl	mlbb	mobile legends professional league
+msc	mlbb	mid season cup|mlbb mid season cup
+ti	dota2	the international
+dpc	dota2	dota pro circuit
+vct	valorant	valorant champions tour
+ewc	any	esports world cup
+
+# MLBB teams
+rrq	any	rex regum qeon|rrq hoshi
+evos	mlbb	evos legends|evos esports|evos glory
+onic	mlbb	onic esports|onic ph|onic philippines|fnatic onic|fnatic onic ph
+blacklist	mlbb	blacklist international|blck
+apbren	mlbb	ap bren|bren esports|bren|falcons ap bren
+tlph	mlbb	team liquid ph|team liquid philippines|tl ph
+srg	mlbb	selangor red giants
+btr	any	bigetron|bigetron alpha|bigetron esports
+tnc	any	tnc pro team|tnc predator
+
+# Dota 2 teams
+og	dota2	og esports
+lgd	dota2	psg lgd|lgd gaming
+gaimin	dota2	gaimin gladiators
+tundra	dota2	tundra esports
+betboom	dota2	betboom team
+vp	any	virtus pro
+navi	any	natus vincere|na vi
+
+# Valorant teams
+prx	valorant	paper rex
+sentinels	valorant	sen
+heretics	valorant	team heretics
+karmine	valorant	karmine corp
+edg	valorant	edward gaming
+fpx	any	funplus phoenix
+geng	any	gen g
+
+# orgs in more than one game
+liquid	any	team liquid
+falcons	any	team falcons
+fnatic	any	fnc
+c9	any	cloud9|cloud 9
+100t	any	100 thieves
+eg	any	evil geniuses

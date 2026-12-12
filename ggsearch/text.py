@@ -25,9 +25,14 @@ def normalize(text):
     return text.lower()
 
 
-def tokenize(text):
-    """'Sibol’s KarlTzy at M5!' -> ['sibol', 'karltzy', 'm5']"""
-    return [
-        t for t in TOKEN.findall(normalize(text))
-        if t not in STOPWORDS and not (len(t) == 1 and t.isalpha())
-    ]
+def tokenize(text, aliases=None):
+    """'Sibol’s KarlTzy at M5!' -> ['sibol', 'karltzy', 'm5']
+
+    With aliases, known names become one canonical token first
+    ('Rex Regum Qeon' -> 'rrq'). That happens before stopwords are dropped,
+    so names like 'The International' still match.
+    """
+    tokens = TOKEN.findall(normalize(text))
+    if aliases is not None:
+        tokens = aliases.apply(tokens)
+    return [t for t in tokens if t not in STOPWORDS and not (len(t) == 1 and t.isalpha())]
