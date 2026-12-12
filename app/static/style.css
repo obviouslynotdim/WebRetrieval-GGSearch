@@ -1,39 +1,40 @@
+/* dark is the default; the toggle in the nav sets data-theme="light" on <html> */
 :root {
-  --bg: #f7f6f4;
-  --surface: #ffffff;
-  --raised: #ffffff;
-  --text: #1a1715;
-  --muted: #6f6964;
-  --line: #e6e2de;
-  --accent: #ea580c;
+  color-scheme: dark;
+  --bg: #0f1015;
+  --surface: #171820;
+  --raised: #1c1d26;
+  --text: #e9e9f0;
+  --muted: #9b9caf;
+  --line: #2a2b37;
+  --accent: #8b5cf6;
   --accent-ink: #ffffff;
-  --link: #1d4ed8;
-  --mark: #fde68a;
-  --mlbb: #0891b2;
-  --dota2: #dc2626;
-  --valorant: #db2777;
-  --shadow: 0 1px 2px rgba(20, 16, 12, .06), 0 4px 16px rgba(20, 16, 12, .05);
+  --link: #a5b4fc;
+  --mark: #574a12;
+  --mlbb: #22d3ee;
+  --dota2: #f87171;
+  --valorant: #f472b6;
+  --shadow: 0 1px 2px rgba(0, 0, 0, .45);
   --radius: 14px;
   --wide: 1160px;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #121110;
-    --surface: #1b1917;
-    --raised: #211e1c;
-    --text: #ece8e4;
-    --muted: #a39d97;
-    --line: #322e2b;
-    --accent: #fb7a32;
-    --accent-ink: #1a0d05;
-    --link: #93c5fd;
-    --mark: #7c4a0c;
-    --mlbb: #22d3ee;
-    --dota2: #f87171;
-    --valorant: #f472b6;
-    --shadow: 0 1px 2px rgba(0, 0, 0, .4);
-  }
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f6f6f9;
+  --surface: #ffffff;
+  --raised: #ffffff;
+  --text: #15161c;
+  --muted: #646779;
+  --line: #e3e4ea;
+  --accent: #7c3aed;
+  --accent-ink: #ffffff;
+  --link: #4338ca;
+  --mark: #fde68a;
+  --mlbb: #0891b2;
+  --dota2: #dc2626;
+  --valorant: #db2777;
+  --shadow: 0 1px 2px rgba(20, 16, 40, .06), 0 4px 16px rgba(20, 16, 40, .05);
 }
 
 * { box-sizing: border-box; }
@@ -86,6 +87,15 @@ code { background: var(--surface); border: 1px solid var(--line); border-radius:
 }
 .nav-links a:hover { background: var(--surface); }
 .nav-links a.on { background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); }
+.theme-toggle {
+  width: 36px; height: 36px; display: grid; place-items: center; flex: none; cursor: pointer;
+  color: var(--text); background: var(--surface); border: 1px solid var(--line); border-radius: 10px;
+}
+.theme-toggle:hover { border-color: var(--accent); color: var(--accent); }
+.theme-toggle svg { width: 18px; height: 18px; }
+.theme-toggle .sun { display: none; }
+:root[data-theme="light"] .theme-toggle .sun { display: block; }
+:root[data-theme="light"] .theme-toggle .moon { display: none; }
 
 /* layout */
 main.page, main.home { max-width: var(--wide); margin: 0 auto; padding: 0 16px 40px; }
