@@ -18,14 +18,18 @@
 <section class="section">
   <div class="section-head">
     <h2>Latest news</h2>
-    <div class="slide-controls">
-      <button type="button" data-slide="prev" aria-label="Previous highlights">‹</button>
-      <button type="button" data-slide="pause" aria-label="Pause auto-scroll">❚❚</button>
-      <button type="button" data-slide="next" aria-label="Next highlights">›</button>
-    </div>
+    <button class="slide-btn" type="button" data-slide="pause" aria-label="Pause auto-scroll">❚❚</button>
   </div>
-  <div class="slides" role="region" aria-label="Latest news highlights" tabindex="0">
-    {% for a in lead %}{{ news_card(a, big=True) }}{% endfor %}
+  <div class="slider">
+    <div class="slides" role="region" aria-label="Latest news highlights" tabindex="0">
+      {% for a in lead %}{{ news_card(a, big=True) }}{% endfor %}
+    </div>
+    <button class="slide-btn side" type="button" data-slide="prev" aria-label="Previous highlights">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+    </button>
+    <button class="slide-btn side" type="button" data-slide="next" aria-label="Next highlights">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+    </button>
   </div>
   <div class="grid">
     {% for a in top %}{{ news_card(a) }}{% endfor %}
