@@ -242,6 +242,12 @@ def create_app():
 
     @app.route("/search")
     def search():
+        # the form sends every field, even empty ones; keep the address bar tidy
+        if any(v == "" for v in request.args.values()):
+            clean = {k: v for k, v in request.args.items() if v != ""}
+            if clean.get("mode") == "full":
+                del clean["mode"]
+            return redirect(url_for("search", **clean))
         try:
             hits, params, has_next, took, notes = run_search(request.args)
         except ValueError:

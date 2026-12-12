@@ -93,4 +93,6 @@ def test_first_image():
     assert first_image(html) == "https://owcdn.net/img/photo.jpg"
     assert first_image('<img src="https://static.gosugamers.net/a/b.webp?w=100">') == "https://static.gosugamers.net/a/b.webp"
     assert first_image("<p>no pictures</p>") is None
+    banner = '<a href="https://t.me/GosuGamersDota2"><img src="https://s/banner.png"></a><img src="https://s/photo.jpg">'
+    assert first_image(banner) == "https://s/photo.jpg"
     assert first_image(None) is None

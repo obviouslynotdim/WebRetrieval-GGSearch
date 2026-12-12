@@ -96,6 +96,12 @@ def html_to_text(html):
     return "\n".join(paras)
 
 
+# promo banners link out to these ("join our Telegram"), never article photos
+PROMO_LINK = re.compile(r"(t\.me|telegram|discord|twitter\.com|x\.com|facebook|instagram|tiktok|youtube)", re.IGNORECASE)
+# the same picture on more than this many articles is a banner or logo, not a photo
+MAX_IMAGE_REUSE = 3
+
+
 def first_image(html):
     """Url of the first real picture in the article (for result cards), or None."""
     if not html or not html.strip():
@@ -106,6 +112,9 @@ def first_image(html):
     for img in root.iter("img"):
         src = (img.get("src") or img.get("data-src") or "").strip()
         if not src or src.startswith("data:") or src.endswith(".svg") or "flag" in src:
+            continue
+        link = next((a for a in img.iterancestors("a")), None)
+        if link is not None and PROMO_LINK.search(link.get("href", "")):
             continue
         if src.startswith("//"):
             src = "https:" + src
@@ -183,6 +192,11 @@ def main():
             dropped[f"under {MIN_WORDS} words"] += 1
         else:
             kept.append(art)
+
+    reuse = Counter(a["image"] for a in kept if a["image"])
+    for art in kept:
+        if reuse[art["image"]] > MAX_IMAGE_REUSE:
+            art["image"] = None
 
     OUT.parent.mkdir(parents=True, exist_ok=True)
     with open(OUT, "w", encoding="utf8") as f:
