@@ -59,6 +59,19 @@ want a fresh crawl. Don't pass `-o` as well, it adds a second writer to the same
 Responses are cached in `crawler/.scrapy/` for a week, so re-running a spider while
 working on it won't hit the site again.
 
+## Cleaning
+
+```bash
+python -m ggsearch.clean
+```
+
+Reads everything in `data/raw/`, pulls the article text out of the html (drops captions,
+embeds, "READ MORE" lines and VLR's hover cards), normalises dates to UTC, removes repeated
+urls and articles under 50 words, and writes `data/processed/articles.jsonl`.
+
+Each article also gets `kind`: `guide` or `news`, a rough guess from the title. ONE Esports
+has a lot of hero guides and skin posts that aren't really esports news.
+
 ## Team
 
 | Member | Main job |

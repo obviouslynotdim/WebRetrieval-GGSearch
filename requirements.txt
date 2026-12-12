@@ -8,3 +8,5 @@ matplotlib>=3.8
 jupyterlab>=4.0
 nbstripout>=0.7
 scipy>=1.11
+lxml>=5.0
+pytest>=8.0

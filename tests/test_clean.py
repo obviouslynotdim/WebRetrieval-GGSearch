@@ -1,0 +1,69 @@
+from ggsearch.clean import clean_row, html_to_text, parse_date, url_key
+
+
+def test_paragraphs_one_per_line():
+    html = "<p>First   paragraph.</p>\n<h2>Heading</h2><p>Second <strong>one</strong>.</p>"
+    assert html_to_text(html) == "First paragraph.\nHeading\nSecond one."
+
+
+def test_nested_blocks_not_doubled():
+    assert html_to_text("<ul><li><p>only once</p></li></ul>") == "only once"
+
+
+def test_table_rows_kept():
+    html = "<table><tr><th>Team</th><th>Score</th></tr><tr><td>RRQ</td><td>3</td></tr></table>"
+    assert html_to_text(html) == "Team | Score\nRRQ | 3"
+
+
+def test_drops_boilerplate_and_captions():
+    html = (
+        "<p>By: Some Writer</p>"
+        "<p>Real sentence about the match.</p>"
+        "<figure><img src='x.jpg'><figcaption>caption text</figcaption></figure>"
+        "<p>Sacy with the trophy. (Photo by Colin Young-Wolff/Riot Games)</p>"
+        "<p>READ MORE: another article</p>"
+        "<script>var x = 1;</script>"
+    )
+    assert html_to_text(html) == "Real sentence about the match."
+
+
+def test_drops_vlr_hover_card():
+    html = (
+        '<p>joining a new-look <span class="team"><a href="/team/14/t1">T1</a>'
+        '<span class="wf-hover-card mod-article">T1 Korea Rank #2 stax TenZ</span></span>'
+        " as its head coach.</p>"
+    )
+    assert html_to_text(html) == "joining a new-look T1 as its head coach."
+
+
+def test_empty_html():
+    assert html_to_text("") == ""
+    assert html_to_text(None) == ""
+
+
+def test_parse_date_formats():
+    assert parse_date("2026-09-30T15:06:15Z") == "2026-09-30T15:06:15Z"
+    assert parse_date("2026-12-12T12:39:22+07:00") == "2026-12-12T05:39:22Z"
+    assert parse_date("2026-08-01T15:55:00.0000000+00:00") == "2026-08-01T15:55:00Z"
+    assert parse_date("not a date") is None
+    assert parse_date(None) is None
+
+
+def test_url_key_ignores_www_slash_and_query():
+    assert url_key("https://www.vlr.gg/123/some-news/?utm=x") == url_key("https://vlr.gg/123/some-news")
+
+
+def test_clean_row_falls_back_to_text_and_flags_guides():
+    row = {
+        "url": "https://www.gosugamers.net/mobile-legends/news/1-x",
+        "source": "gosugamers",
+        "game": "mlbb",
+        "title": "Mobile Legends Ling guide: best build and combos",
+        "date": "2026-01-01T00:00:00Z",
+        "html": None,
+        "text": "Some   body text.",
+    }
+    art = clean_row(row)
+    assert art["text"] == "Some body text."
+    assert art["kind"] == "guide"
+    assert art["words"] == 3

@@ -1,0 +1,168 @@
+"""Turn raw crawl output into clean articles.
+
+Reads data/raw/*.jsonl, writes data/processed/articles.jsonl with one
+article per line:
+
+    id, url, source, game, kind, title, date, text, words
+
+    python -m ggsearch.clean
+"""
+import hashlib
+import json
+import re
+from collections import Counter
+from datetime import datetime, timezone
+from pathlib import Path
+from urllib.parse import urlsplit
+
+import lxml.html
+
+ROOT = Path(__file__).resolve().parents[1]
+RAW_DIR = ROOT / "data" / "raw"
+OUT = ROOT / "data" / "processed" / "articles.jsonl"
+
+MIN_WORDS = 50
+
+BLOCKS = {"p", "h1", "h2", "h3", "h4", "h5", "li", "blockquote", "tr", "pre"}
+
+# things inside the article body that aren't the article
+DROP = (
+    "//script | //style | //noscript | //iframe | //figcaption"
+    # vlr: team/player links carry a hidden hover card with the whole roster
+    " | //*[contains(@class, 'wf-hover-card')]"
+    " | //blockquote[contains(@class, 'twitter-tweet') or contains(@class, 'instagram-media')"
+    " or contains(@class, 'tiktok-embed')]"
+)
+
+# promo / byline lines, matched at the start of a paragraph
+BOILERPLATE = re.compile(
+    r"^(read more|also read|related:|follow one esports|by:|photo:|image credit"
+    r"|for (dota 2|mlbb|mobile legends|valorant) (match results|news)"
+    r"|subscribe to|join our)",
+    re.IGNORECASE,
+)
+# a paragraph that's just a photo caption, e.g. "Sacy with the trophy. (Photo by X/Riot Games)"
+CAPTION = re.compile(r"\((photo|image)s? (by|from|credit|courtesy)[^)]*\)\s*$", re.IGNORECASE)
+
+# rough guess at hero guides / build pages, which ONE Esports has a lot of.
+# kept in the index but marked, so we can filter or down-weight them later
+GUIDE_TITLE = re.compile(
+    r"\b(guide|best builds?|counter|counters to|tier list|how to|best heroes|emblems?|combos"
+    r"|watch order|redeem codes?|skins?)\b",
+    re.IGNORECASE,
+)
+
+
+def norm_space(s):
+    return re.sub(r"\s+", " ", s).strip()
+
+
+def html_to_text(html):
+    """Article html -> plain text, one paragraph per line."""
+    if not html or not html.strip():
+        return ""
+    root = lxml.html.fragment_fromstring(html, create_parent="div")
+    for el in root.xpath(DROP):
+        el.drop_tree()
+
+    paras = []
+    for el in root.iter(*BLOCKS):
+        # only take the innermost block, so <li><p>x</p></li> isn't counted twice
+        if any(d.tag in BLOCKS for d in el.iterdescendants()):
+            continue
+        if el.tag == "tr":
+            text = " | ".join(norm_space(c.text_content()) for c in el.iter("td", "th"))
+        else:
+            text = norm_space(el.text_content())
+        if text.strip(" |") and not BOILERPLATE.match(text) and not CAPTION.search(text):
+            paras.append(text)
+
+    if not paras:
+        paras = [norm_space(root.text_content())]
+    return "\n".join(paras)
+
+
+def parse_date(value):
+    """Any ISO-ish date from the crawlers -> 'YYYY-MM-DDTHH:MM:SSZ' in UTC, or None."""
+    if not value:
+        return None
+    try:
+        dt = datetime.fromisoformat(value.replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    if dt.tzinfo is None:
+        dt = dt.replace(tzinfo=timezone.utc)
+    return dt.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def url_key(url):
+    """Same article with a different query string or trailing slash -> same key."""
+    parts = urlsplit(url)
+    return f"{parts.netloc.removeprefix('www.')}{parts.path.rstrip('/')}".lower()
+
+
+def clean_row(row):
+    text = html_to_text(row.get("html"))
+    if not text and row.get("text"):
+        text = norm_space(row["text"])
+
+    title = norm_space(row.get("title") or "")
+    return {
+        "id": hashlib.sha1(url_key(row["url"]).encode()).hexdigest()[:12],
+        "url": row["url"],
+        "source": row["source"],
+        "game": row["game"],
+        "kind": "guide" if GUIDE_TITLE.search(title) else "news",
+        "title": title,
+        "date": parse_date(row.get("date")),
+        "text": text,
+        "words": len(text.split()),
+    }
+
+
+def read_raw(raw_dir=RAW_DIR):
+    for path in sorted(raw_dir.glob("*.jsonl")):
+        with open(path, encoding="utf8") as f:
+            for line in f:
+                line = line.strip()
+                if line:
+                    yield json.loads(line)
+
+
+def main():
+    seen = set()
+    dropped = Counter()
+    kept = []
+
+    for row in read_raw():
+        key = url_key(row["url"])
+        if key in seen:
+            dropped["duplicate url"] += 1
+            continue
+        seen.add(key)
+
+        art = clean_row(row)
+        if not art["title"]:
+            dropped["no title"] += 1
+        elif art["words"] < MIN_WORDS:
+            dropped[f"under {MIN_WORDS} words"] += 1
+        else:
+            kept.append(art)
+
+    OUT.parent.mkdir(parents=True, exist_ok=True)
+    with open(OUT, "w", encoding="utf8") as f:
+        for art in kept:
+            f.write(json.dumps(art, ensure_ascii=False) + "\n")
+
+    print(f"wrote {len(kept)} articles to {OUT.relative_to(ROOT)}")
+    for reason, n in dropped.most_common():
+        print(f"  dropped {n}: {reason}")
+    by_source = Counter((a["source"], a["game"]) for a in kept)
+    for (source, game), n in sorted(by_source.items()):
+        print(f"  {source:<16} {game:<9} {n}")
+    print(f"  no date: {sum(a['date'] is None for a in kept)}")
+    print(f"  marked as guides: {sum(a['kind'] == 'guide' for a in kept)}")
+
+
+if __name__ == "__main__":
+    main()
