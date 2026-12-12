@@ -96,3 +96,11 @@ def test_first_image():
     banner = '<a href="https://t.me/GosuGamersDota2"><img src="https://s/banner.png"></a><img src="https://s/photo.jpg">'
     assert first_image(banner) == "https://s/photo.jpg"
     assert first_image(None) is None
+
+
+def test_main_photo_preferred_over_first_picture():
+    row = {"url": "https://x/a", "source": "vlr", "game": "valorant", "title": "t", "date": None,
+           "html": '<p>text</p><img src="https://x/inline.jpg">'}
+    assert clean_row(row)["image"] == "https://x/inline.jpg"
+    assert clean_row(row, {"https://x/a": "https://x/backfilled.jpg"})["image"] == "https://x/backfilled.jpg"
+    assert clean_row({**row, "image": "https://x/main.jpg"}, {"https://x/a": "https://x/b.jpg"})["image"] == "https://x/main.jpg"

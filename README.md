@@ -53,6 +53,11 @@ scrapy crawl vlr -s JOBDIR=.scrapy/jobs/vlr
 scrapy crawl gosugamers -a since=2020 -s JOBDIR=.scrapy/jobs/gosugamers
 ```
 
+Each row also gets the article's main photo (`image`): the WordPress featured image, VLR's
+preview image, or GosuGamers' structured-data image. For rows crawled before that was added,
+`python scripts/backfill_images.py` fills `data/raw/images.json` (WordPress through a light API
+call, VLR and GosuGamers from the crawler's local cache, so no new requests to those sites).
+
 Output is appended to `data/raw/<spider>.jsonl`. Delete that file (and the JOBDIR) if you
 want a fresh crawl. Don't pass `-o` as well, it adds a second writer to the same file.
 
@@ -149,8 +154,9 @@ flask --app app run --debug   # same thing, auto-reloads on code changes
 | `/judge` | Judging page for the evaluation (team only, not linked from the site) |
 | `/api/search?q=...` | Search results as JSON |
 
-Card pictures are the first image in each article, loaded from the source site. Articles
-without one get a card in the game's colour. The app loads the index once at startup, so
+Card pictures are each article's main photo (falling back to the first picture in the text),
+loaded from the source site. Articles without one, or whose picture the site has since deleted,
+get a card in the game's colour. The app loads the index once at startup, so
 restart it after rebuilding the index.
 
 ## Evaluation

@@ -48,6 +48,7 @@ class GosuGamersSpider(SitemapSpider):
             "date": ld.get("datePublished"),
             "modified": ld.get("dateModified"),
             "html": html,
+            "image": ld_image(ld),
             # fallback for the cleaner if the html block is missing; paragraphs are glued together
             "text": ld.get("articleBody"),
         }
@@ -61,3 +62,13 @@ class GosuGamersSpider(SitemapSpider):
             if isinstance(data, dict) and data.get("@type") in ("NewsArticle", "Article"):
                 return data
         return None
+
+
+def ld_image(ld):
+    """The image in a NewsArticle's structured data: a url, {"url": ...} or a list of either."""
+    image = ld.get("image")
+    if isinstance(image, list):
+        image = image[0] if image else None
+    if isinstance(image, dict):
+        image = image.get("url")
+    return image or None

@@ -19,6 +19,8 @@ import lxml.html
 
 ROOT = Path(__file__).resolve().parents[1]
 RAW_DIR = ROOT / "data" / "raw"
+# article url -> main photo, for rows crawled before the spiders saved it (scripts/backfill_images.py)
+IMAGES = RAW_DIR / "images.json"
 OUT = ROOT / "data" / "processed" / "articles.jsonl"
 
 MIN_WORDS = 50
@@ -144,7 +146,7 @@ def url_key(url):
     return f"{parts.netloc.removeprefix('www.')}{parts.path.rstrip('/')}".lower()
 
 
-def clean_row(row):
+def clean_row(row, photos=None):
     text = html_to_text(row.get("html"))
     if not text and row.get("text"):
         text = norm_space(row["text"])
@@ -160,7 +162,10 @@ def clean_row(row):
         "date": parse_date(row.get("date")),
         "text": text,
         "words": len(text.split()),
-        "image": first_image(row.get("html")),
+        # the article's main photo if we have it, else the first picture in the text
+        "image": row.get("image") or (photos or {}).get(row["url"]) or first_image(row.get("html")),
+        # kept until main() has checked for overused pictures, then dropped
+        "_inline": first_image(row.get("html")),
     }
 
 
@@ -178,6 +183,7 @@ def main():
     dropped = Counter()
     kept = []
 
+    photos = json.loads(IMAGES.read_text()) if IMAGES.exists() else {}
     for row in read_raw():
         key = url_key(row["url"])
         if key in seen:
@@ -185,7 +191,7 @@ def main():
             continue
         seen.add(key)
 
-        art = clean_row(row)
+        art = clean_row(row, photos)
         if not art["title"]:
             dropped["no title"] += 1
         elif art["words"] < MIN_WORDS:
@@ -193,10 +199,14 @@ def main():
         else:
             kept.append(art)
 
+    # a picture on many articles is a banner or event logo: use the article's own
+    # first picture instead if that one is unique enough, else none
     reuse = Counter(a["image"] for a in kept if a["image"])
+    reuse.update(a["_inline"] for a in kept if a["_inline"] and a["_inline"] != a["image"])
     for art in kept:
-        if reuse[art["image"]] > MAX_IMAGE_REUSE:
-            art["image"] = None
+        inline = art.pop("_inline")
+        if art["image"] and reuse[art["image"]] > MAX_IMAGE_REUSE:
+            art["image"] = inline if inline and reuse[inline] <= MAX_IMAGE_REUSE else None
 
     OUT.parent.mkdir(parents=True, exist_ok=True)
     with open(OUT, "w", encoding="utf8") as f:

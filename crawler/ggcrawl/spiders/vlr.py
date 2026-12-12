@@ -37,5 +37,14 @@ class VlrSpider(scrapy.Spider):
             "title": " ".join(response.css(".wf-title.mod-article-title ::text").getall()).strip(),
             "date": response.css(".article-meta time::attr(datetime)").get(),
             "event": " ".join(response.css(".article-header-event ::text").getall()).strip() or None,
+            "image": header_image(response),
             "html": body,
         }
+
+
+def header_image(response):
+    """The article's preview photo, unless it's vlr's generic logo card."""
+    url = response.css('meta[property="og:image"]::attr(content)').get()
+    if not url or "/img/vlr/" in url:
+        return None
+    return "https:" + url if url.startswith("//") else url
