@@ -177,7 +177,7 @@ main.page, main.home { max-width: var(--wide); margin: 0 auto; padding: 0 16px 4
    --card is one card's width, also used to centre the side arrows on the pictures */
 .slider { position: relative; container-type: inline-size; --card: calc((100cqw - 32px) / 3); }
 .slides {
-  position: relative; display: flex; gap: 16px; padding: 4px 0 16px;
+  position: relative; display: flex; gap: 16px; padding: 4px 0 8px;
   overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none;
 }
 .slides::-webkit-scrollbar { display: none; }
@@ -190,9 +190,19 @@ main.page, main.home { max-width: var(--wide); margin: 0 auto; padding: 0 16px 4
 .slide-btn[data-slide="pause"] { font-size: .65rem; }
 .slide-btn.side {
   position: absolute; z-index: 1; top: calc(4px + var(--card) * 9 / 32); transform: translateY(-50%);
-  width: 42px; height: 42px; box-shadow: 0 4px 14px rgba(0, 0, 0, .35);
+  width: 42px; height: 42px; color: #fff; background: rgba(0, 0, 0, .3); border-color: rgba(255, 255, 255, .25);
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
 }
+.slide-btn.side:hover { color: #fff; background: rgba(0, 0, 0, .55); border-color: rgba(255, 255, 255, .5); }
 .slide-btn.side svg { width: 20px; height: 20px; }
+.dashes { display: flex; justify-content: center; margin-bottom: 14px; }
+.dashes button { padding: 10px 4px; background: none; border: 0; cursor: pointer; }
+.dashes button::before {
+  content: ""; display: block; width: 22px; height: 4px; border-radius: 4px;
+  background: var(--muted); opacity: .4; transition: width .25s ease, opacity .25s ease;
+}
+.dashes button:hover::before { opacity: .8; }
+.dashes button[aria-current="true"]::before { width: 40px; background: var(--accent-fill); opacity: 1; }
 .slide-btn[data-slide="prev"] { left: -14px; }
 .slide-btn[data-slide="next"] { right: -14px; }
 @media (max-width: 900px) { .slider { --card: calc((100cqw - 16px) / 2); } }
