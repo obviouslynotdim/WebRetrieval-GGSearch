@@ -132,6 +132,23 @@ Full pipeline after a crawl:
 python -m ggsearch.clean && python -m ggsearch.dedup && python -m ggsearch.index
 ```
 
+## Search page
+
+```bash
+python -m app                 # http://127.0.0.1:5000
+flask --app app run --debug   # same thing, auto-reloads on code changes
+```
+
+Search box with filters for game, date range and guides, plus a **Ranking** switch between
+GGSearch (all tweaks) and plain BM25, so you can compare the two on the same query.
+Each result shows a snippet with the query words highlighted and, if other sites covered
+the same story, a "Same story on N other pages" list. A short note above the results says
+what the ranker did with the query (nicknames it matched, recency, game hint).
+
+`/api/search?q=...` returns the same results as JSON (same parameters as the page).
+
+The app loads the index once at startup, so restart it after rebuilding the index.
+
 ## Team
 
 | Member | Main job |

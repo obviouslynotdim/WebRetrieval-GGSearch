@@ -1,0 +1,151 @@
+:root {
+  --bg: #fafaf9;
+  --surface: #ffffff;
+  --text: #1c1917;
+  --muted: #78716c;
+  --line: #e7e5e4;
+  --accent: #c2410c;
+  --link: #1d4ed8;
+  --mark: #fde68a;
+  --mlbb: #0e7490;
+  --dota2: #b91c1c;
+  --valorant: #be185d;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #161412;
+    --surface: #1f1c1a;
+    --text: #e7e5e4;
+    --muted: #a8a29e;
+    --line: #3a3532;
+    --accent: #fb923c;
+    --link: #93c5fd;
+    --mark: #854d0e;
+    --mlbb: #22d3ee;
+    --dota2: #f87171;
+    --valorant: #f472b6;
+  }
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+header, main, footer {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 0 16px;
+}
+
+header.home { padding-top: 18vh; text-align: center; }
+header.top { padding-top: 20px; padding-bottom: 12px; border-bottom: 1px solid var(--line); max-width: none; }
+header.top > * { max-width: 728px; margin-left: auto; margin-right: auto; }
+
+.logo {
+  font-size: 2.6rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: var(--accent);
+  text-decoration: none;
+}
+.logo span { color: var(--text); }
+header.top .logo { font-size: 1.5rem; display: block; margin-bottom: 8px; }
+.tagline { color: var(--muted); margin: 4px 0 24px; }
+
+.box { display: flex; gap: 8px; }
+.box input {
+  flex: 1;
+  min-width: 0;
+  padding: 11px 14px;
+  font: inherit;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.box input:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+.box button {
+  padding: 0 18px;
+  font: inherit;
+  font-weight: 600;
+  color: #fff;
+  background: var(--accent);
+  border: 0;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  margin-top: 10px;
+  font-size: 0.85rem;
+  color: var(--muted);
+  justify-content: center;
+}
+header.top .filters { justify-content: flex-start; }
+.filters label { display: flex; align-items: center; gap: 5px; }
+.filters select, .filters input[type=date] {
+  font: inherit;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 3px 6px;
+}
+
+.intro { text-align: center; color: var(--muted); margin-top: 28px; }
+.try a {
+  display: inline-block;
+  margin: 4px;
+  padding: 3px 10px;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  text-decoration: none;
+  font-size: 0.9rem;
+}
+.try a:hover { border-color: var(--accent); }
+
+.meta { color: var(--muted); font-size: 0.85rem; margin: 14px 0 4px; }
+.notes { margin: 0 0 8px; padding: 0; list-style: none; font-size: 0.85rem; color: var(--muted); }
+.notes li::before { content: "↳ "; color: var(--accent); }
+.error { color: var(--dota2); margin-top: 20px; }
+
+.results { list-style: none; padding: 0; margin: 0; }
+.results > li { padding: 16px 0; border-bottom: 1px solid var(--line); }
+.source { font-size: 0.8rem; color: var(--muted); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.game { font-weight: 700; }
+.g-mlbb { color: var(--mlbb); }
+.g-dota2 { color: var(--dota2); }
+.g-valorant { color: var(--valorant); }
+.tag { border: 1px solid var(--line); border-radius: 4px; padding: 0 5px; }
+.title { display: block; margin: 2px 0 4px; font-size: 1.1rem; font-weight: 600; color: var(--link); text-decoration: none; }
+.title:hover { text-decoration: underline; }
+.snippet { margin: 0; font-size: 0.93rem; overflow-wrap: anywhere; }
+mark { background: var(--mark); color: inherit; padding: 0 1px; border-radius: 2px; }
+
+.also { margin-top: 6px; font-size: 0.85rem; }
+.also summary { cursor: pointer; color: var(--muted); }
+.also ul { margin: 6px 0 0; padding-left: 18px; }
+.also li { margin: 3px 0; }
+.also a { color: var(--link); }
+.also span { color: var(--muted); margin-left: 4px; }
+
+.pages { display: flex; justify-content: space-between; margin: 20px 0; }
+.pages a { color: var(--link); text-decoration: none; font-weight: 600; }
+
+footer { color: var(--muted); font-size: 0.75rem; padding-top: 40px; padding-bottom: 24px; text-align: center; }
+
+@media (max-width: 520px) {
+  header.home { padding-top: 10vh; }
+  .logo { font-size: 2.1rem; }
+}
