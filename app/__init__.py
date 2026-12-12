@@ -24,7 +24,7 @@ import numpy as np
 from flask import Flask, abort, jsonify, redirect, render_template, request, url_for
 from markupsafe import Markup, escape
 
-from ggsearch.index import ARTICLES, INDEX_PATH, Index
+from ggsearch.index import ARTICLES, INDEX_PATH, Index, open_data
 from ggsearch.search import RUNS, Searcher
 
 PER_PAGE = 10
@@ -63,7 +63,7 @@ HIGHLIGHTS = [
 
 def load_texts():
     texts = {}
-    with open(ARTICLES, encoding="utf8") as f:
+    with open_data(ARTICLES) as f:
         for line in f:
             art = json.loads(line)
             texts[art["id"]] = art["text"]
@@ -148,7 +148,7 @@ def nice_date(iso):
 def create_app():
     app = Flask(__name__)
 
-    if not INDEX_PATH.exists():
+    if not INDEX_PATH.exists() and not INDEX_PATH.with_name(INDEX_PATH.name + ".gz").exists():
         @app.route("/")
         def missing():
             return ("No index yet. Run: python -m ggsearch.clean && python -m ggsearch.dedup "

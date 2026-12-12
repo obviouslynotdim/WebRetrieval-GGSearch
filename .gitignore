@@ -25,3 +25,7 @@ data/index/
 
 # Jupyter
 .ipynb_checkpoints/
+
+# Vercel deploy folder (scripts/build_vercel.py)
+build/
+.vercel/

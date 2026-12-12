@@ -260,14 +260,26 @@ restart it after rebuilding the index.
 
 ### Deploying
 
-Run it with gunicorn, never with `DEBUG=1`:
+We host it on Vercel's free plan. The data isn't in git, so deploy from a computer that has it:
+
+```bash
+python scripts/build_vercel.py     # collects the app and compressed data in build/vercel/ (~30 MB)
+cd build/vercel
+npx vercel login                   # first time only
+npx vercel deploy --prod
+```
+
+Run both the build and the deploy again after changing the site or rebuilding the index. Pushing to
+GitHub doesn't update the live site.
+
+On any other server, run it with gunicorn, never with `DEBUG=1`:
 
 ```bash
 gunicorn "app:create_app()" --preload --workers 2 --bind 0.0.0.0:${PORT:-8000}
 ```
 
-The server also needs `data/processed/articles.jsonl` and `data/index/bm25.pkl`. They aren't in
-git, so copy them over separately. `data/raw/` and `crawler/.scrapy/` aren't needed.
+That server also needs `data/processed/articles.jsonl` and `data/index/bm25.pkl` (or their `.gz`
+copies). `data/raw/` and `crawler/.scrapy/` aren't needed.
 
 ## Evaluation
 

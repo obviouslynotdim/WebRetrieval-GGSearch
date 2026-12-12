@@ -12,6 +12,7 @@ arrays, plus the length of every document in that field. Saved with pickle.
 
     python -m ggsearch.index
 """
+import gzip
 import json
 import pickle
 from collections import Counter, defaultdict
@@ -28,6 +29,12 @@ INDEX_PATH = ROOT / "data" / "index" / "bm25.pkl"
 
 FIELDS = ("title", "all", "title+alias", "all+alias")
 META = ("id", "url", "title", "source", "game", "kind", "date", "cluster_id", "is_rep", "image")
+
+
+def open_data(path):
+    """Open a data file for reading, or its .gz copy (the deployed site ships compressed data)."""
+    packed = path.with_name(path.name + ".gz")
+    return open(path, "rb") if path.exists() or not packed.exists() else gzip.open(packed, "rb")
 
 
 class Index:
@@ -88,7 +95,7 @@ class Index:
 
     @classmethod
     def load(cls, path=INDEX_PATH):
-        with open(path, "rb") as f:
+        with open_data(path) as f:
             return cls(*pickle.load(f))
 
 
