@@ -4,41 +4,141 @@ A search engine for esports news in Southeast Asia (MLBB, Dota 2, Valorant).
 
 Team 4 project for Information Web Retrieval Analytics, Cambodia Academy of Digital Technology.
 
-## Pipeline
+## Contents
+
+| Section | What's inside |
+|---|---|
+| [Architecture](#architecture) | Diagram, what each step does, project layout |
+| [How to run](#how-to-run) | Install, get the data, start the site, fix common problems |
+| [Crawling](#crawling) | Spiders, resuming long crawls, article photos |
+| [Cleaning](#cleaning) and [grouping stories](#grouping-duplicate-stories) | From raw pages to clean, grouped articles |
+| [Index and search](#index-and-search) | Inverted index, BM25 and the [ranking tweaks](#ranking-tweaks) |
+| [Web app](#web-app) | Pages, JSON API and [deploying](#deploying) |
+| [Evaluation](#evaluation) | Test questions and metrics |
+| [Team](#team) | Who did what |
+| [Data sources](#data-sources) | Sites we crawl and why |
+
+## Architecture
+
+```mermaid
+flowchart TD
+    sites["4 news sites<br/>ONE Esports, Tiebreaker Times,<br/>GosuGamers, VLR.gg"]
+    crawl["1. Crawl<br/>crawler/ (Scrapy)"]
+    raw[("data/raw/*.jsonl")]
+    clean["2. Clean<br/>ggsearch/clean.py"]
+    dedup["3. Group stories<br/>ggsearch/dedup.py (MinHash)"]
+    articles[("data/processed/<br/>articles.jsonl")]
+    index["4. Index<br/>ggsearch/index.py"]
+    aliases["Team nicknames<br/>ggsearch/aliases.tsv"]
+    pkl[("data/index/bm25.pkl")]
+    search["5. Rank<br/>ggsearch/search.py (BM25 + tweaks)"]
+    app["6. Web app<br/>app/ (Flask)"]
+    user(["Browser or JSON API"])
+    evaluation["7. Evaluate<br/>eval/"]
+
+    sites --> crawl --> raw --> clean --> articles
+    articles <--> dedup
+    articles --> index --> pkl --> search
+    aliases --> index
+    search --> app
+    articles -- "text for snippets" --> app
+    app <--> user
+    search --> evaluation
+```
+
+Steps 1 to 4 run by hand, once per crawl. The web app only reads the two files they produce
+(`articles.jsonl` and `bm25.pkl`) and keeps them in memory, so there's no database to set up.
 
 1. **Crawl** with Scrapy: WordPress APIs, news pages and sitemaps (robots.txt respected, ~2s between requests)
 2. **Extract and clean** title, date, game and article text
-3. **Group duplicate stories** with MinHash
+3. **Group duplicate stories** with MinHash, plus key-word overlap for stories reworded by another site
 4. **Index** with our own inverted index and a team nickname list
-5. **Rank** with BM25, plus title boost, freshness boost and nickname expansion
-6. **Search page** in Flask with game and date filters
+5. **Rank** with BM25, plus nicknames, title boost, freshness boost and game hint
+6. **Web app** in Flask with game and date filters
 7. **Evaluate** on 40 test questions using P@10, nDCG@10 and MRR
 
 See [the project proposal](docs/Team_4_-_Web_Retrieval_Project_Proposal.docx) for details.
 
-## Setup
-
-Python 3.11+.
-
-```bash
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-nbstripout --install   # strips notebook outputs on commit, saves us merge conflicts
-```
-
-## Layout
+### Layout
 
 ```
 ggsearch/    core code: cleaning, dedup, index, ranking (imported by app and notebooks)
 crawler/     Scrapy project
-app/         Flask search page
-eval/        test questions, relevance judgments, metric scripts
+app/         Flask web app
+eval/        test questions, metric scripts
 notebooks/   exploration and result charts
 scripts/     one-off helpers
+tests/       pytest tests
 data/        crawled and processed data (not in git)
-docs/        proposal and report
+docs/        proposal and results
 ```
+
+[Back to contents](#contents)
+
+## How to run
+
+You need Python 3.11 or newer.
+
+### 1. Install
+
+```bash
+git clone https://github.com/obviouslynotdim/WebRetrieval-GGSearch.git
+cd WebRetrieval-GGSearch
+python3 -m venv .venv
+source .venv/bin/activate      # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+```
+
+### 2. Get the data
+
+The articles aren't in git, so a fresh clone can't search anything yet. Pick one:
+
+**Copy it from a teammate (fastest).** Ask for these two files and put them here:
+
+```
+data/processed/articles.jsonl
+data/index/bm25.pkl
+```
+
+**Or build it yourself.** This small run gets about 300 articles from one site, enough to try it:
+
+```bash
+cd crawler
+scrapy crawl oneesports -a max_pages=1
+cd ..
+python -m ggsearch.clean && python -m ggsearch.dedup && python -m ggsearch.index
+```
+
+For the full data, run every spider first (see [Crawling](#crawling)). It takes a long time,
+since we wait about 2 seconds between requests.
+
+### 3. Start the site
+
+```bash
+python -m app
+```
+
+Open http://127.0.0.1:5000 and search for something like "RRQ roster change". Stop it with Ctrl+C.
+
+### 4. Run the tests (optional)
+
+```bash
+python -m pytest
+```
+
+### If something goes wrong
+
+| Problem | Fix |
+|---|---|
+| The page says "No index yet" | `data/index/bm25.pkl` is missing: do step 2, then restart the app |
+| `No module named flask` (or similar) | Turn the environment on: `source .venv/bin/activate` |
+| Port 5000 is taken, or macOS shows an AirPlay error | Use another port: `PORT=5050 python -m app` |
+| New data or nicknames don't show up | Rebuild with `python -m ggsearch.index`, then restart the app |
+
+Working on the notebooks? Run `nbstripout --install` once. It strips their outputs on commit,
+which saves us merge conflicts.
+
+[Back to contents](#contents)
 
 ## Crawling
 
