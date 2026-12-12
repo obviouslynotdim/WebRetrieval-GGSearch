@@ -18,9 +18,13 @@
 <section class="section">
   <div class="section-head">
     <h2>Latest news</h2>
-    <span class="muted">Newest from each game</span>
+    <div class="slide-controls">
+      <button type="button" data-slide="prev" aria-label="Previous highlights">‹</button>
+      <button type="button" data-slide="pause" aria-label="Pause auto-scroll">❚❚</button>
+      <button type="button" data-slide="next" aria-label="Next highlights">›</button>
+    </div>
   </div>
-  <div class="grid lead-grid">
+  <div class="slides" role="region" aria-label="Latest news highlights" tabindex="0">
     {% for a in lead %}{{ news_card(a, big=True) }}{% endfor %}
   </div>
   <div class="grid">
@@ -71,4 +75,39 @@
     {% endfor %}
   </div>
 </section>
+
+<script>
+  // latest news highlights: move on one card every few seconds, back to the start after the last
+  (function () {
+    var track = document.querySelector(".slides"), pause = document.querySelector("[data-slide=pause]");
+    var calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var playing = !calm, timer;
+
+    function go(dir) {
+      var step = track.children[1].offsetLeft - track.children[0].offsetLeft;
+      var end = track.scrollWidth - track.clientWidth, left = track.scrollLeft;
+      var to = dir > 0 ? (left >= end - 5 ? 0 : left + step) : (left <= 5 ? end : left - step);
+      track.scrollTo({ left: to, behavior: calm ? "auto" : "smooth" });
+    }
+    function tick() {
+      // wait while someone is reading, or can't see it
+      var box = track.getBoundingClientRect();
+      var busy = track.matches(":hover") || track.matches(":focus-visible") || track.querySelector(":focus-visible");
+      if (!busy && !document.hidden && box.bottom > 0 && box.top < innerHeight) go(1);
+    }
+    function restart() { clearInterval(timer); if (playing) timer = setInterval(tick, 4000); }
+    function label() {
+      pause.textContent = playing ? "❚❚" : "▶";
+      pause.setAttribute("aria-label", playing ? "Pause auto-scroll" : "Start auto-scroll");
+    }
+
+    if (track.children.length < 2) return;
+    document.querySelector("[data-slide=prev]").addEventListener("click", function () { go(-1); restart(); });
+    document.querySelector("[data-slide=next]").addEventListener("click", function () { go(1); restart(); });
+    pause.addEventListener("click", function () { playing = !playing; label(); restart(); });
+    ["touchstart", "touchend", "wheel"].forEach(function (e) { track.addEventListener(e, restart, { passive: true }); });
+    label();
+    restart();
+  })();
+</script>
 {% endblock %}

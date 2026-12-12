@@ -172,7 +172,22 @@ main.page, main.home { max-width: var(--wide); margin: 0 auto; padding: 0 16px 4
 
 /* cards */
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
-.lead-grid { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); margin-bottom: 16px; }
+
+/* latest news highlights: two cards at a time, one on phones; home.html scrolls them */
+.slides {
+  position: relative; display: flex; gap: 16px; padding: 4px 0 16px;
+  overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none;
+}
+.slides::-webkit-scrollbar { display: none; }
+.slides .card { flex: 0 0 calc((100% - 16px) / 2); min-width: 0; scroll-snap-align: start; }
+.slide-controls { display: flex; gap: 6px; }
+.slide-controls button {
+  width: 32px; height: 32px; display: grid; place-items: center; padding: 0; font: inherit; line-height: 1; cursor: pointer;
+  color: var(--text); background: var(--surface); border: 1px solid var(--line); border-radius: 9px;
+}
+.slide-controls button:hover { border-color: var(--accent); color: var(--accent); }
+.slide-controls [data-slide="pause"] { font-size: .65rem; }
+
 .card {
   position: relative; display: flex; flex-direction: column;
   background: var(--raised); border: 1px solid var(--line); border-radius: var(--radius);
@@ -322,6 +337,7 @@ main > .crumbs + .search-top { padding-top: 12px; }
 
 /* small screens */
 @media (max-width: 640px) {
+  .slides .card { flex-basis: 100%; }
   .nav-inner { gap: 8px 12px; }
   .nav-search { order: 3; max-width: none; flex-basis: 100%; }
   .nav-links { margin-left: 0; }

@@ -1,4 +1,4 @@
-from app import snippet
+from app import mix, snippet
 
 
 def test_snippet_picks_paragraph_with_most_query_words():
@@ -28,3 +28,8 @@ def test_long_paragraph_is_cut_around_first_match():
 
 def test_empty_text():
     assert snippet("", {"x"}) == ""
+
+
+def test_mix_takes_turns_and_skips_empty_queues():
+    assert mix([[0, 1, 2], [10], []], 4) == [0, 10, 1, 2]
+    assert mix([[0, 1], [10, 11], [20, 21]], 4) == [0, 10, 20, 1]

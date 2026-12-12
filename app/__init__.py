@@ -18,6 +18,7 @@ import re
 import time
 from collections import Counter, defaultdict
 from datetime import date
+from itertools import islice, zip_longest
 
 import numpy as np
 from flask import Flask, abort, jsonify, redirect, render_template, request, url_for
@@ -133,6 +134,12 @@ def page_window(page, pages, around=2):
     return out
 
 
+def mix(queues, count):
+    """First `count` items, taking one from each queue in turn and skipping empty queues."""
+    turns = (i for turn in zip_longest(*queues) for i in turn if i is not None)
+    return list(islice(turns, count))
+
+
 def nice_date(iso):
     d = date.fromisoformat(iso[:10])
     return f"{d.day} {d.strftime('%b %Y')}"
@@ -170,18 +177,19 @@ def create_app():
         return {**doc, "excerpt": excerpt, "also": len(members) - 1,
                 "sites": len({index.docs[m]["source"] for m in members})}
 
-    def latest_mixed(n_lead=2, n=8, window=60):
-        """Home page: two recent stories with a picture up top, then the newest news
-        from each game in turn, so one busy site doesn't fill the whole section."""
-        recent = news_by_date[:window * len(GAMES)]
-        lead = [i for i in recent if index.docs[i]["image"]][:n_lead]
-        queues = {g: [i for i in news_by_date if index.docs[i]["game"] == g and i not in lead] for g in GAMES}
-        rest = []
-        while len(rest) < n and any(queues.values()):
-            for g in GAMES:
-                if queues[g] and len(rest) < n:
-                    rest.append(queues[g].pop(0))
-        return [card(i) for i in lead], [card(i) for i in rest]
+    def latest_mixed(n_lead=6, n=8):
+        """Home page: recent stories with a picture for the sliding highlights, then the newest
+        news. Both take from each game in turn, so one busy site doesn't fill the whole section."""
+        def take(count, skip=(), picture=False):
+            queues = {g: [] for g in GAMES}
+            for i in news_by_date:
+                doc = index.docs[i]
+                if i not in skip and (doc["image"] or not picture) and len(queues[doc["game"]]) < count:
+                    queues[doc["game"]].append(i)
+            return mix(queues.values(), count)
+
+        lead = take(n_lead, picture=True)
+        return [card(i) for i in lead], [card(i) for i in take(n, skip=lead)]
 
     def latest(game=None, n=6, offset=0, guides=False):
         pool = by_date if guides else news_by_date

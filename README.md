@@ -146,7 +146,7 @@ DEBUG=1 python -m app         # same thing, auto-reloads on code changes (local 
 
 | Page | What's there |
 |---|---|
-| `/` | Big search box, latest news cards from each game, stories several sites covered, a row per game, and cards showing what GGSearch does that plain BM25 doesn't |
+| `/` | Big search box, latest news highlights that scroll by themselves, news cards from each game, stories several sites covered, a row per game, and cards showing what GGSearch does that plain BM25 doesn't |
 | `/search?q=...` | Results with highlighted snippets and pictures, filters (game, dates, hide guides), a switch to compare with plain BM25, and notes on what the ranker did with the query |
 | `/game/mlbb`, `/game/dota2`, `/game/valorant` | Newest news for one game as cards, with a search box limited to that game |
 | `/story/<id>` | Every site's article about one story, earliest first |
