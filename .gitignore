@@ -16,7 +16,7 @@ venv/
 # Data (too large for git; share separately)
 data/raw/
 data/processed/
-index/build/
+data/index/
 *.jsonl
 *.pkl
 

@@ -88,6 +88,31 @@ Adds three fields to every article in `data/processed/articles.jsonl`:
 Finding so far: copied text barely exists in our sources (about 1% of articles share a story),
 so MinHash alone would miss almost every cross-site story. See `notebooks/02_duplicates_analysis.ipynb`.
 
+## Index and search
+
+```bash
+python -m ggsearch.index                       # builds data/index/bm25.pkl (a few seconds)
+python -m ggsearch.search "rrq roster change"
+python -m ggsearch.search "grand final" --game dota2 --since 2024-01-01 --no-guides
+```
+
+Our own inverted index (`ggsearch/index.py`) with two fields, `title` and `all`
+(title + text), stored as numpy arrays. `ggsearch/search.py` ranks with Okapi BM25
+(k1 = 1.2, b = 0.75) on `all`, can filter by game, date and guide posts, and by default
+shows one article per story (`cluster_id`).
+
+The tokenizer (`ggsearch/text.py`) lowercases, strips accents and drops a short stopword
+list. No stemming, since it breaks team and player names.
+
+This is the baseline. Team nicknames, title boost and freshness come next and get
+compared against it.
+
+Full pipeline after a crawl:
+
+```bash
+python -m ggsearch.clean && python -m ggsearch.dedup && python -m ggsearch.index
+```
+
 ## Team
 
 | Member | Main job |
