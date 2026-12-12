@@ -14,13 +14,14 @@ from datetime import date
 from flask import Flask, jsonify, render_template, request
 from markupsafe import Markup, escape
 
+from app.judge import bp as judge_bp
 from ggsearch.index import ARTICLES, INDEX_PATH, Index
 from ggsearch.search import RUNS, Searcher
 
 PER_PAGE = 10
 GAMES = {"mlbb": "MLBB", "dota2": "Dota 2", "valorant": "Valorant"}
 SOURCES = {"oneesports": "ONE Esports", "tiebreakertimes": "Tiebreaker Times", "gosugamers": "GosuGamers",
-           "vlr": "VLR.gg", "liquipedia": "Liquipedia"}
+           "vlr": "VLR.gg"}
 MODES = {"full": "GGSearch", "bm25": "Plain BM25"}
 EXAMPLES = ["RRQ roster change", "who won TI11", "latest Dota 2 roster changes", "MPL PH finals MVP",
             "Paper Rex Masters", "Blacklist International M3"]
@@ -104,6 +105,8 @@ def create_app():
     index = Index.load()
     searchers = {mode: Searcher(index, RUNS[mode]) for mode in MODES}
     texts = load_texts()
+    app.config["TEXTS"] = texts
+    app.register_blueprint(judge_bp)
     clusters = defaultdict(list)
     for n, doc in enumerate(index.docs):
         clusters[doc["cluster_id"]].append(n)

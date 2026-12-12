@@ -8,7 +8,9 @@ in `ggsearch/search.py` (`bm25`, `alias`, `title`, `fresh`, `fresh_always`, `gam
 1. Finish crawling and rebuild: `python -m ggsearch.clean && python -m ggsearch.dedup && python -m ggsearch.index`
 2. `python eval/pool.py` makes `judgments.csv`: the top 10 of every run for every question,
    merged and sorted by title, so you can't tell which run found what. Each of us gets 8 questions.
-3. Open it in Excel / Google Sheets, filter on your name, fill in `rel`, save as CSV.
+3. Judge: run the app (`python -m app`), open http://127.0.0.1:5000/judge, pick your name
+   and click a grade for each result. It saves into `judgments.csv` as you go; commit it when
+   you're done. (Or open the csv in Excel / Google Sheets, filter on your name, fill in `rel`.)
 4. `python eval/evaluate.py` writes `results.csv` and prints the scores.
 5. Open `notebooks/03_evaluation_results.ipynb` for charts and significance tests.
 
@@ -41,3 +43,9 @@ The `tags` column groups questions by what they test, and `evaluate.py` prints n
   recent-sounding queries) and `fresh_always`.
 - `ambiguous`: team names that are normal words or exist in several games.
 - `cross-site`: stories more than one site covered. Useful for research question 3.
+
+## Checking the story grouping
+
+`python eval/story_check.py` picks 50 random multi-article stories into `story_check.csv`.
+Mark each `y` (all the same story) or `n`, then run it again to get the grouping's precision.
+Report it next to the "how much news is repeated" number for research question 3.

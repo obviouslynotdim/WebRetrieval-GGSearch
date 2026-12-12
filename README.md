@@ -151,8 +151,9 @@ The app loads the index once at startup, so restart it after rebuilding the inde
 
 ## Evaluation
 
-40 test questions and the scripts to judge and score them are in `eval/`. See
-[eval/README.md](eval/README.md) for the steps and judging rules.
+40 test questions and the scripts to judge and score them are in `eval/`. Judge in the
+browser at `/judge` (run the app first). See [eval/README.md](eval/README.md) for the steps
+and judging rules.
 
 ## Team
 
@@ -172,10 +173,16 @@ The app loads the index once at startup, so restart it after rebuilding the inde
 | Tiebreaker Times | MLBB (MPL PH) | WordPress API (~2,300 posts, still active) |
 | GosuGamers | Dota 2, MLBB | article pages from their sitemap |
 | VLR.gg | Valorant | news pages |
-| [Liquipedia](https://liquipedia.net) | all three | tournament, team and player pages (CC-BY-SA) |
 
-Changes from the proposal: Dot Esports and Esports.gg block crawlers (Cloudflare), so we
-replaced them with Tiebreaker Times and GosuGamers, and we no longer limit articles to 2024
-onwards. Run `python scripts/check_sources.py` to re-check access.
+Changes from the proposal:
+
+- Dot Esports and Esports.gg block crawlers (Cloudflare), so we replaced them with Tiebreaker
+  Times and GosuGamers.
+- We no longer limit articles to 2024 onwards. ONE Esports stopped publishing in July 2025, so
+  2024+ alone wasn't enough.
+- No Liquipedia. Its API terms say api.php is for editing and "use of the API for non-editing
+  purposes is not supported", and automated access to its normal pages "is not permitted".
+  Data use needs an approved key for their LiquipediaDB API. Without that, the nickname list
+  (`ggsearch/aliases.tsv`) is hand-made instead of taken from Liquipedia. Run `python scripts/check_sources.py` to re-check access.
 
 Crawled data is not committed to this repo.
