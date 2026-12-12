@@ -1,4 +1,4 @@
-scrapy>=2.11
+scrapy>=2.20
 requests>=2.31
 trafilatura>=1.8
 datasketch>=1.6

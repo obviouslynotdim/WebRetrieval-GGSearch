@@ -40,6 +40,25 @@ data/        crawled and processed data (not in git)
 docs/        proposal and report
 ```
 
+## Crawling
+
+```bash
+cd crawler
+scrapy list                       # available spiders
+scrapy crawl oneesports           # writes data/raw/oneesports.jsonl
+scrapy crawl oneesports -a max_pages=1   # quick test run
+
+# long crawls: JOBDIR lets you stop (Ctrl+C once) and resume with the same command
+scrapy crawl vlr -s JOBDIR=.scrapy/jobs/vlr
+scrapy crawl gosugamers -a since=2020 -s JOBDIR=.scrapy/jobs/gosugamers
+```
+
+Output is appended to `data/raw/<spider>.jsonl`. Delete that file (and the JOBDIR) if you
+want a fresh crawl. Don't pass `-o` as well, it adds a second writer to the same file.
+
+Responses are cached in `crawler/.scrapy/` for a week, so re-running a spider while
+working on it won't hit the site again.
+
 ## Team
 
 | Member | Main job |
