@@ -3,6 +3,7 @@ requests>=2.31
 trafilatura>=1.8
 datasketch>=1.6
 flask>=3.0
+gunicorn>=22.0
 pandas>=2.1
 matplotlib>=3.8
 jupyterlab>=4.0

@@ -8,8 +8,7 @@ questions. Fill in the `rel` column:
     1  related and somewhat useful, but not the answer
     0  not useful
 
-`judged_by` is filled in by the /judge page with the name of whoever saved
-the grade.
+Put the name of whoever gave the grade in `judged_by`.
 
 Re-running keeps every rel already filled in and only adds new rows, so it's
 safe after re-crawling or changing the ranker.

@@ -141,7 +141,7 @@ python -m ggsearch.clean && python -m ggsearch.dedup && python -m ggsearch.index
 
 ```bash
 python -m app                 # http://127.0.0.1:5000  (use 127.0.0.1: on macOS, localhost:5000 is AirPlay)
-flask --app app run --debug   # same thing, auto-reloads on code changes
+DEBUG=1 python -m app         # same thing, auto-reloads on code changes (local use only)
 ```
 
 | Page | What's there |
@@ -151,7 +151,6 @@ flask --app app run --debug   # same thing, auto-reloads on code changes
 | `/game/mlbb`, `/game/dota2`, `/game/valorant` | Newest news for one game as cards, with a search box limited to that game |
 | `/story/<id>` | Every site's article about one story, earliest first |
 | `/about` | How it works: pipeline, ranking tweaks, data, team |
-| `/judge` | Judging page for the evaluation (team only, not linked from the site) |
 | `/api/search?q=...` | Search results as JSON |
 
 Card pictures are each article's main photo (falling back to the first picture in the text),
@@ -159,13 +158,23 @@ loaded from the source site. Articles without one, or whose picture the site has
 get a card in the game's colour. The app loads the index once at startup, so
 restart it after rebuilding the index.
 
+### Deploying
+
+Run it with gunicorn, never with `DEBUG=1`:
+
+```bash
+gunicorn "app:create_app()" --preload --workers 2 --bind 0.0.0.0:${PORT:-8000}
+```
+
+The server also needs `data/processed/articles.jsonl` and `data/index/bm25.pkl`. They aren't in
+git, so copy them over separately. `data/raw/` and `crawler/.scrapy/` aren't needed.
+
 ## Evaluation
 
 Results go in [docs/results.md](docs/results.md) once the questions are judged.
 
-40 test questions and the scripts to judge and score them are in `eval/`. Judge in the
-browser at `/judge` (run the app first). See [eval/README.md](eval/README.md) for the steps
-and judging rules.
+40 test questions and the scripts to judge and score them are in `eval/`. Grades
+go in `eval/judgments.csv`. See [eval/README.md](eval/README.md) for the steps and judging rules.
 
 ## Team
 

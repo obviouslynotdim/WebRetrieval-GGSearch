@@ -1,7 +1,7 @@
 """GGSearch web app.
 
     python -m app                      http://127.0.0.1:5000
-    flask --app app run --debug        same thing, auto-reloads
+    DEBUG=1 python -m app              same thing, auto-reloads (local only)
 
 Pages:
     /                   home: search, latest news, big stories, per-game rows
@@ -9,7 +9,6 @@ Pages:
     /game/<game>        latest news for one game
     /story/<cluster>    every site's article about one story
     /about              how it works
-    /judge              judging page for the evaluation
     /api/search?q=...   results as JSON
 
 Needs the index: python -m ggsearch.clean && python -m ggsearch.dedup && python -m ggsearch.index
@@ -24,7 +23,6 @@ import numpy as np
 from flask import Flask, abort, jsonify, redirect, render_template, request, url_for
 from markupsafe import Markup, escape
 
-from app.judge import bp as judge_bp
 from ggsearch.index import ARTICLES, INDEX_PATH, Index
 from ggsearch.search import RUNS, Searcher
 
@@ -153,8 +151,6 @@ def create_app():
     index = Index.load()
     searchers = {mode: Searcher(index, RUNS[mode]) for mode in MODES}
     texts = load_texts()
-    app.config["TEXTS"] = texts
-    app.register_blueprint(judge_bp)
 
     clusters = defaultdict(list)
     for n, doc in enumerate(index.docs):

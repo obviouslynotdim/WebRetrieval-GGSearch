@@ -320,39 +320,6 @@ main > .crumbs { padding-top: 18px; }
 main > .crumbs + .page-head { padding-top: 14px; }
 main > .crumbs + .search-top { padding-top: 12px; }
 
-/* judging page */
-.judging { max-width: 860px; padding-top: 20px; }
-.judging h1 { font-size: 1.5rem; margin: 14px 0 8px; }
-.hint { color: var(--muted); font-size: .88rem; }
-.saved { color: var(--mlbb); }
-.judges { list-style: none; padding: 0; }
-.judges li { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; padding: 10px 0; border-bottom: 1px solid var(--line); }
-.judges a { font-weight: 600; text-decoration: none; }
-.judges span { color: var(--muted); font-size: .85rem; }
-.judges progress { grid-column: 1 / -1; width: 100%; height: 6px; accent-color: var(--accent); }
-.to-judge { padding-left: 22px; }
-.to-judge > li { padding: 14px 0; border-bottom: 1px solid var(--line); }
-.to-judge .title { display: block; font-weight: 650; text-decoration: none; margin: 2px 0; }
-.preview { margin: 4px 0 8px; font-size: .88rem; color: var(--muted); overflow-wrap: anywhere; }
-.grades { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-.grades label input { position: absolute; opacity: 0; pointer-events: none; }
-.grades label span {
-  display: inline-block; padding: 4px 10px; font-size: .85rem; cursor: pointer;
-  border: 1px solid var(--line); border-radius: 999px; background: var(--surface);
-}
-.grades label input:checked + span { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
-.grades label input:focus-visible + span { outline: 2px solid var(--link); }
-.grades .note {
-  flex: 1; min-width: 140px; font: inherit; font-size: .85rem; padding: 4px 8px; color: var(--text);
-  background: var(--surface); border: 1px solid var(--line); border-radius: 6px;
-}
-.actions { display: flex; gap: 10px; justify-content: flex-end; margin: 18px 0 40px; flex-wrap: wrap; }
-.actions button {
-  font: inherit; font-weight: 600; padding: 8px 16px; border-radius: 8px; cursor: pointer;
-  border: 1px solid var(--line); background: var(--surface); color: var(--text);
-}
-.actions button.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
-
 /* small screens */
 @media (max-width: 640px) {
   .nav-inner { gap: 8px 12px; }
