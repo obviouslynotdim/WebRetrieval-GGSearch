@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "macros.html" import search_form, thumb with context %}
+{% from "macros.html" import search_form, thumb, pager with context %}
 {% block title %}{{ params.q }} - GGSearch{% endblock %}
 {% block navsearch %}{% endblock %}
 
@@ -12,7 +12,7 @@
   <p class="error">{{ error }}</p>
 {% else %}
   <p class="meta-line">
-    {% if hits %}Page {{ params.page }} · {{ "%.0f"|format(took) }} ms{% else %}No results for “{{ params.q }}”{% endif %}
+    {% if hits %}{{ "{:,}".format(paging.total) }} {{ 'result' if paging.total == 1 else 'results' }} · page {{ paging.page }} of {{ paging.pages }} · {{ "%.0f"|format(took) }} ms{% else %}No results for “{{ params.q }}”{% endif %}
     {% if params.mode == 'bm25' %} · plain BM25, no tweaks ·
       <a href="{{ url_for('search', **(params | dict_update(mode='full', page=1))) }}">switch to GGSearch</a>
     {% elif hits %} · <a href="{{ url_for('search', **(params | dict_update(mode='bm25', page=1))) }}">compare with plain BM25</a>
@@ -51,11 +51,6 @@
   {% endfor %}
   </ol>
 
-  {% if params.page > 1 or has_next %}
-  <nav class="pages">
-    {% if params.page > 1 %}<a href="{{ url_for('search', **(params | dict_update(page=params.page - 1))) }}">← Previous</a>{% else %}<span></span>{% endif %}
-    {% if has_next %}<a href="{{ url_for('search', **(params | dict_update(page=params.page + 1))) }}">Next →</a>{% endif %}
-  </nav>
-  {% endif %}
+  {{ pager(paging, 'search', params) }}
 {% endif %}
 {% endblock %}

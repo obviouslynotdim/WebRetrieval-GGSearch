@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "macros.html" import news_card with context %}
+{% from "macros.html" import news_card, pager with context %}
 {% set active = game %}
 {% block title %}{{ games[game] }} news - GGSearch{% endblock %}
 
@@ -7,7 +7,7 @@
 <header class="page-head g-head-{{ game }}">
   <p class="kicker"><i class="dot g-{{ game }}"></i>{{ game_long[game] }}</p>
   <h1>{{ games[game] }} news</h1>
-  <p class="muted">{{ "{:,}".format(total) }} {{ 'articles' if guides else 'news articles' }}, newest first.
+  <p class="muted">{{ "{:,}".format(total) }} {{ 'articles' if guides else 'news articles' }}, newest first{% if paging.pages > 1 %} · page {{ paging.page }} of {{ paging.pages }}{% endif %}.
     {% if guides %}<a href="{{ url_for('game_page', game=game) }}">Hide guides</a>
     {% else %}<a href="{{ url_for('game_page', game=game, guides='show') }}">Include hero guides and skin posts</a>{% endif %}
   </p>
@@ -18,14 +18,11 @@
   </form>
 </header>
 
+<div class="pager-top">{{ pager(paging, 'game_page', params) }}</div>
+
 <div class="grid">
   {% for a in items %}{{ news_card(a) }}{% endfor %}
 </div>
 
-{% if page > 1 or has_next %}
-<nav class="pages">
-  {% if page > 1 %}<a href="{{ url_for('game_page', game=game, page=page - 1, guides='show' if guides else None) }}">← Newer</a>{% else %}<span></span>{% endif %}
-  {% if has_next %}<a href="{{ url_for('game_page', game=game, page=page + 1, guides='show' if guides else None) }}">Older →</a>{% endif %}
-</nav>
-{% endif %}
+{{ pager(paging, 'game_page', params) }}
 {% endblock %}

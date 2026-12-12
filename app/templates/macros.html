@@ -1,7 +1,7 @@
 {% macro thumb(a, size='') %}
 <div class="thumb g-bg-{{ a.game }} {{ size }}">
   <span class="thumb-label">{{ games[a.game] }}</span>
-  {% if a.image %}<img src="{{ a.image }}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">{% endif %}
+  {% if a.image %}<img src="{{ a.image }}" alt="" loading="lazy" decoding="async" onerror="this.remove()">{% endif %}
 </div>
 {% endmacro %}
 
@@ -49,4 +49,26 @@
     </label>
   </div>
 </form>
+{% endmacro %}
+
+{# numbered page links. endpoint + params rebuild the same page with a different page number #}
+{% macro pager(paging, endpoint, params) %}
+{% if paging.pages > 1 %}
+<nav class="pager" aria-label="Pages">
+  {% set p = paging.page %}
+  {% if p > 1 %}
+    <a class="step" href="{{ url_for(endpoint, **(params | dict_update(page=p - 1))) }}" rel="prev">← Prev</a>
+  {% else %}<span class="step off">← Prev</span>{% endif %}
+  <span class="nums">
+  {% for n in page_window(p, paging.pages) %}
+    {% if n is none %}<span class="gap">…</span>
+    {% elif n == p %}<span class="num on" aria-current="page">{{ n }}</span>
+    {% else %}<a class="num" href="{{ url_for(endpoint, **(params | dict_update(page=n))) }}">{{ n }}</a>{% endif %}
+  {% endfor %}
+  </span>
+  {% if p < paging.pages %}
+    <a class="step" href="{{ url_for(endpoint, **(params | dict_update(page=p + 1))) }}" rel="next">Next →</a>
+  {% else %}<span class="step off">Next →</span>{% endif %}
+</nav>
+{% endif %}
 {% endmacro %}

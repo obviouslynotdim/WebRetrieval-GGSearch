@@ -87,3 +87,16 @@ def test_save_and_load_roundtrip(searcher, tmp_path):
     searcher.index.save(path)
     loaded = Searcher(Index.load(path))
     assert ids(loaded.search("rrq jungler")) == ids(searcher.search("rrq jungler"))
+
+
+def test_search_page_counts_and_pages(searcher):
+    everything, total = searcher.search_page("rrq jungler liquid falcons", k=100)
+    assert total == len(everything)
+    first, total1 = searcher.search_page("rrq jungler liquid falcons", k=2)
+    second, total2 = searcher.search_page("rrq jungler liquid falcons", k=2, offset=2)
+    assert total1 == total2 == total
+    assert ids(first + second) == ids(everything)[:4]
+    # collapse counts stories, not articles
+    _, uncollapsed = searcher.search_page("rrq jungler", k=100, collapse=False)
+    _, collapsed = searcher.search_page("rrq jungler", k=100)
+    assert uncollapsed == collapsed + 1

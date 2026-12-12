@@ -122,6 +122,19 @@ def explain(searcher, query, game):
     return notes
 
 
+def page_window(page, pages, around=2):
+    """Page numbers to show: always the first and last, a few around the current one,
+    None where numbers are skipped. 1 … 4 5 [6] 7 8 … 40"""
+    show = {1, pages, *range(page - around, page + around + 1)}
+    out, last = [], 0
+    for n in sorted(x for x in show if 1 <= x <= pages):
+        if n > last + 1:
+            out.append(None)
+        out.append(n)
+        last = n
+    return out
+
+
 def nice_date(iso):
     d = date.fromisoformat(iso[:10])
     return f"{d.day} {d.strftime('%b %Y')}"
@@ -195,8 +208,10 @@ def create_app():
     }
 
     app.jinja_env.filters["nice_date"] = nice_date
+    app.jinja_env.globals["page_window"] = page_window
     # for page links: same search, different page, without empty params in the url
-    app.jinja_env.filters["dict_update"] = lambda d, **kw: {k: v for k, v in {**d, **kw}.items() if v not in ("", None)}
+    app.jinja_env.filters["dict_update"] = lambda d, **kw: {
+        k: v for k, v in {**d, **kw}.items() if v not in ("", None) and not (k == "mode" and v == "full")}
 
     @app.context_processor
     def shared():
@@ -213,11 +228,10 @@ def create_app():
         searcher = searchers[mode]
 
         t0 = time.perf_counter()
-        hits = searcher.search(q, k=PER_PAGE + 1, offset=(page - 1) * PER_PAGE,
-                               game=game, since=since, until=until, guides=guides) if q else []
+        hits, total = searcher.search_page(q, k=PER_PAGE, offset=(page - 1) * PER_PAGE, game=game,
+                                           since=since, until=until, guides=guides) if q else ([], 0)
         took = (time.perf_counter() - t0) * 1000
-        has_next = len(hits) > PER_PAGE
-        hits = hits[:PER_PAGE]
+        pages = max(1, -(-total // PER_PAGE))
 
         words = searcher.highlight_terms(q) if q else set()
         for h in hits:
@@ -226,7 +240,8 @@ def create_app():
 
         params = {"q": q, "mode": mode, "game": game or "", "since": since or "", "until": until or "",
                   "guides": "" if guides else "hide", "page": page}
-        return hits, params, has_next, took, (explain(searcher, q, game) if q else [])
+        paging = {"page": page, "pages": pages, "total": total}
+        return hits, params, paging, took, (explain(searcher, q, game) if q else [])
 
     @app.route("/")
     def home():
@@ -249,13 +264,16 @@ def create_app():
                 del clean["mode"]
             return redirect(url_for("search", **clean))
         try:
-            hits, params, has_next, took, notes = run_search(request.args)
+            hits, params, paging, took, notes = run_search(request.args)
         except ValueError:
             return render_template("search.html", error="Dates should look like 2025-01-31.", params=request.args,
-                                   hits=[], notes=[], has_next=False, took=0), 400
+                                   hits=[], notes=[], paging={"page": 1, "pages": 1, "total": 0}, took=0), 400
         if not params["q"]:
             return redirect(url_for("home"))
-        return render_template("search.html", hits=hits, params=params, has_next=has_next, took=took,
+        if paging["total"] and params["page"] > paging["pages"]:
+            last = {k: v for k, v in {**params, "page": paging["pages"]}.items() if v and not (k == "mode" and v == "full")}
+            return redirect(url_for("search", **last))
+        return render_template("search.html", hits=hits, params=params, paging=paging, took=took,
                                notes=notes, error=None)
 
     @app.route("/game/<game>")
@@ -265,8 +283,12 @@ def create_app():
         page = max(1, request.args.get("page", 1, type=int))
         guides = request.args.get("guides") == "show"
         items, total = latest(game=game, n=GRID_PAGE, offset=(page - 1) * GRID_PAGE, guides=guides)
-        return render_template("game.html", game=game, items=items, total=total, page=page,
-                               has_next=page * GRID_PAGE < total, guides=guides)
+        pages = max(1, -(-total // GRID_PAGE))
+        if page > pages:
+            return redirect(url_for("game_page", game=game, page=pages, guides="show" if guides else None))
+        params = {"game": game, "guides": "show" if guides else ""}
+        return render_template("game.html", game=game, items=items, total=total, guides=guides, params=params,
+                               paging={"page": page, "pages": pages, "total": total})
 
     @app.route("/story/<cluster_id>")
     def story(cluster_id):
@@ -283,12 +305,12 @@ def create_app():
     @app.route("/api/search")
     def api_search():
         try:
-            hits, params, has_next, took, notes = run_search(request.args)
+            hits, params, paging, took, notes = run_search(request.args)
         except ValueError:
             return jsonify(error="bad date, use YYYY-MM-DD"), 400
         out = [{k: h[k] for k in ("id", "url", "title", "source", "game", "date", "score", "cluster_id")}
                | {"also": [a["url"] for a in h["also"]]} for h in hits]
-        return jsonify(query=params, results=out, has_next=has_next, ms=round(took, 1), notes=notes)
+        return jsonify(query=params, results=out, **paging, ms=round(took, 1), notes=notes)
 
     @app.errorhandler(404)
     def not_found(_):

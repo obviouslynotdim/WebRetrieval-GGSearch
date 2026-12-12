@@ -141,9 +141,21 @@ class Searcher:
         guides        include articles marked as guides
         collapse      show one article per story (cluster_id)
         """
+        hits, _ = self.search_page(query, k=k, offset=offset, game=game, since=since, until=until,
+                                   guides=guides, collapse=collapse)
+        return hits
+
+    def search_page(self, query, k=10, offset=0, game=None, since=None, until=None, guides=True, collapse=True):
+        """Like search(), but also returns how many results there are in total (for page numbers)."""
+        ranked, scores = self.ranked(query, game, since, until, guides, collapse)
+        hits = [{**self.index.docs[n], "score": float(scores[n])} for n in ranked[offset:offset + k]]
+        return hits, len(ranked)
+
+    def ranked(self, query, game=None, since=None, until=None, guides=True, collapse=True):
+        """Every matching doc number, best first (one per story if collapse), and the scores."""
         scores, terms = self.scores(query, game)
         if not terms:
-            return []
+            return [], scores
 
         keep = scores > 0
         if game:
@@ -158,17 +170,15 @@ class Searcher:
         candidates = np.flatnonzero(keep)
         candidates = candidates[np.argsort(-scores[candidates], kind="stable")]
 
-        hits, seen = [], set()
+        if not collapse:
+            return candidates.tolist(), scores
+        ranked, seen = [], set()
         for n in candidates:
-            doc = self.index.docs[n]
-            if collapse:
-                if doc["cluster_id"] in seen:
-                    continue
-                seen.add(doc["cluster_id"])
-            hits.append({**doc, "score": float(scores[n])})
-            if len(hits) == offset + k:
-                break
-        return hits[offset:]
+            cluster = self.index.docs[n]["cluster_id"]
+            if cluster not in seen:
+                seen.add(cluster)
+                ranked.append(n)
+        return ranked, scores
 
     def highlight_terms(self, query):
         """Plain words to highlight in snippets (aliases expanded back to their names)."""
