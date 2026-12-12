@@ -16,6 +16,30 @@ Team 4 project for Information Web Retrieval Analytics, Cambodia Academy of Digi
 
 See [the project proposal](docs/Team_4_-_Web_Retrieval_Project_Proposal.docx) for details.
 
+## Setup
+
+Python 3.11+.
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+nbstripout --install   # strips notebook outputs on commit, saves us merge conflicts
+```
+
+## Layout
+
+```
+ggsearch/    core code: cleaning, dedup, index, ranking (imported by app and notebooks)
+crawler/     Scrapy project
+app/         Flask search page
+eval/        test questions, relevance judgments, metric scripts
+notebooks/   exploration and result charts
+scripts/     one-off helpers
+data/        crawled and processed data (not in git)
+docs/        proposal and report
+```
+
 ## Team
 
 | Member | Main job |

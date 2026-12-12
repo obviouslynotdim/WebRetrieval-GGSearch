@@ -22,3 +22,6 @@ index/build/
 
 # Scrapy
 .scrapy/
+
+# Jupyter
+.ipynb_checkpoints/
