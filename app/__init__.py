@@ -33,6 +33,7 @@ GAMES = {"mlbb": "MLBB", "dota2": "Dota 2", "valorant": "Valorant"}
 GAME_LONG = {"mlbb": "Mobile Legends: Bang Bang", "dota2": "Dota 2", "valorant": "Valorant"}
 SOURCES = {"oneesports": "ONE Esports", "tiebreakertimes": "Tiebreaker Times", "gosugamers": "GosuGamers",
            "vlr": "VLR.gg"}
+SEARCH_PARAMS = ("q", "mode", "game", "since", "until", "guides", "page")
 MODES = {"full": "GGSearch", "bm25": "Plain BM25"}
 EXAMPLES = ["RRQ roster change", "who won TI11", "latest Dota 2 roster changes", "MPL PH finals MVP",
             "Paper Rex Masters", "Blacklist International M3"]
@@ -138,6 +139,12 @@ def mix(queues, count):
     """First `count` items, taking one from each queue in turn and skipping empty queues."""
     turns = (i for turn in zip_longest(*queues) for i in turn if i is not None)
     return list(islice(turns, count))
+
+
+def known_params(args):
+    """Only our own search fields. url_for treats names like `endpoint` or `_method` specially,
+    so passing on whatever is in the address would break on those."""
+    return {k: args[k] for k in SEARCH_PARAMS if k in args}
 
 
 def nice_date(iso):
@@ -251,7 +258,7 @@ def create_app():
     def home():
         if request.args.get("q"):
             # old links put the query on the home page
-            return redirect(url_for("search", **request.args))
+            return redirect(url_for("search", **known_params(request.args)))
         lead, top = latest_mixed()
         shown = {a["id"] for a in lead + top}
         rows = {g: [a for a in latest(game=g, n=8)[0] if a["id"] not in shown][:4] for g in GAMES}
@@ -263,7 +270,7 @@ def create_app():
     def search():
         # the form sends every field, even empty ones; keep the address bar tidy
         if any(v == "" for v in request.args.values()):
-            clean = {k: v for k, v in request.args.items() if v != ""}
+            clean = {k: v for k, v in known_params(request.args).items() if v != ""}
             if clean.get("mode") == "full":
                 del clean["mode"]
             return redirect(url_for("search", **clean))
@@ -315,6 +322,17 @@ def create_app():
         out = [{k: h[k] for k in ("id", "url", "title", "source", "game", "date", "score", "cluster_id")}
                | {"also": [a["url"] for a in h["also"]]} for h in hits]
         return jsonify(query=params, results=out, **paging, ms=round(took, 1), notes=notes)
+
+    @app.route("/robots.txt")
+    def robots():
+        # search pages are endless for a crawler and cost us server time
+        return "User-agent: *\nDisallow: /search\nDisallow: /api/\n", {"Content-Type": "text/plain"}
+
+    @app.after_request
+    def security_headers(response):
+        response.headers["X-Content-Type-Options"] = "nosniff"
+        response.headers["X-Frame-Options"] = "DENY"
+        return response
 
     @app.errorhandler(404)
     def not_found(_):
