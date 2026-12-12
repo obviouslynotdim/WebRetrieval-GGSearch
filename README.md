@@ -146,7 +146,7 @@ flask --app app run --debug   # same thing, auto-reloads on code changes
 | `/game/mlbb`, `/game/dota2`, `/game/valorant` | Newest news for one game as cards, with a search box limited to that game |
 | `/story/<id>` | Every site's article about one story, earliest first |
 | `/about` | How it works: pipeline, ranking tweaks, data, team |
-| `/judge` | Judging page for the evaluation |
+| `/judge` | Judging page for the evaluation (team only, not linked from the site) |
 | `/api/search?q=...` | Search results as JSON |
 
 Card pictures are the first image in each article, loaded from the source site. Articles
