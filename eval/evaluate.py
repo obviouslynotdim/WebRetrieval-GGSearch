@@ -59,7 +59,7 @@ def load_grades(path):
 
 def main():
     questions = load_questions()
-    grades = load_grades(JUDGMENTS)
+    grades = load_grades(JUDGMENTS) if JUDGMENTS.exists() else {}
     judged = [q for q in questions if grades.get(q["qid"])]
     if not judged:
         sys.exit("No judgments yet: run eval/pool.py and fill in the rel column of eval/judgments.csv")
