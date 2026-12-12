@@ -52,4 +52,16 @@ docs/        proposal and report
 
 ## Data sources
 
-ONE Esports, Dot Esports, Esports.gg, VLR.gg and [Liquipedia](https://liquipedia.net) (CC-BY-SA). Crawled data is not committed to this repo.
+| Source | Games | How we get it |
+|---|---|---|
+| ONE Esports | MLBB, Dota 2, Valorant | WordPress API (~6,600 posts, stopped publishing mid-2025) |
+| Tiebreaker Times | MLBB (MPL PH) | WordPress API (~2,300 posts, still active) |
+| GosuGamers | Dota 2, MLBB | article pages from their sitemap |
+| VLR.gg | Valorant | news pages |
+| [Liquipedia](https://liquipedia.net) | all three | tournament, team and player pages (CC-BY-SA) |
+
+Changes from the proposal: Dot Esports and Esports.gg block crawlers (Cloudflare), so we
+replaced them with Tiebreaker Times and GosuGamers, and we no longer limit articles to 2024
+onwards. Run `python scripts/check_sources.py` to re-check access.
+
+Crawled data is not committed to this repo.
