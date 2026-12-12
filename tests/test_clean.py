@@ -67,3 +67,18 @@ def test_clean_row_falls_back_to_text_and_flags_guides():
     assert art["text"] == "Some body text."
     assert art["kind"] == "guide"
     assert art["words"] == 3
+
+
+def test_drops_related_article_links():
+    html = (
+        "<p>PSG.LGD won their lower bracket series.</p>"
+        '<ul class="is-style-cross-linking-list-style"><li><a href="/x">MATUMBAMAN on retiring after TI11</a></li></ul>'
+        '<p><a href="/y">TI11 tickets sold out within minutes, scalpers mark up prices</a></p>'
+        '<ul><li><a href="/team/liquid">Team Liquid</a></li></ul>'
+        '<p>He said <a href="/z">PSG.LGD won their lower bracket series 2-1</a> against beastcoast.</p>'
+    )
+    assert html_to_text(html) == (
+        "PSG.LGD won their lower bracket series.\n"
+        "Team Liquid\n"
+        "He said PSG.LGD won their lower bracket series 2-1 against beastcoast."
+    )

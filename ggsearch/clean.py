@@ -30,6 +30,8 @@ DROP = (
     "//script | //style | //noscript | //iframe | //figcaption"
     # vlr: team/player links carry a hidden hover card with the whole roster
     " | //*[contains(@class, 'wf-hover-card')]"
+    # one esports: lists of links to other articles between paragraphs
+    " | //*[contains(@class, 'cross-linking')]"
     " | //blockquote[contains(@class, 'twitter-tweet') or contains(@class, 'instagram-media')"
     " or contains(@class, 'tiktok-embed')]"
 )
@@ -53,8 +55,19 @@ GUIDE_TITLE = re.compile(
 )
 
 
+# a block that is nothing but one link this long is a "related article" headline
+LINK_ONLY_WORDS = 6
+
+
 def norm_space(s):
     return re.sub(r"\s+", " ", s).strip()
+
+
+def is_link_only(el, text):
+    links = el.findall(".//a")
+    if len(links) != 1 or len(text.split()) < LINK_ONLY_WORDS:
+        return False
+    return norm_space(links[0].text_content()) == text
 
 
 def html_to_text(html):
@@ -74,7 +87,8 @@ def html_to_text(html):
             text = " | ".join(norm_space(c.text_content()) for c in el.iter("td", "th"))
         else:
             text = norm_space(el.text_content())
-        if text.strip(" |") and not BOILERPLATE.match(text) and not CAPTION.search(text):
+        if text.strip(" |") and not BOILERPLATE.match(text) and not CAPTION.search(text) \
+                and not is_link_only(el, text):
             paras.append(text)
 
     if not paras:
