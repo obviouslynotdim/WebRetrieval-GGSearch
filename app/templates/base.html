@@ -5,13 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}GGSearch{% endblock %}</title>
   <meta name="description" content="Search esports news for MLBB, Dota 2 and Valorant">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%232563eb'/><text x='16' y='22' font-size='15' font-family='Arial' font-weight='900' fill='white' text-anchor='middle'>GG</text></svg>">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%233b82f6'/><stop offset='1' stop-color='%238b5cf6'/></linearGradient></defs><rect width='32' height='32' rx='8' fill='url(%23g)'/><text x='16' y='22' font-size='15' font-family='Arial' font-weight='900' fill='white' text-anchor='middle'>GG</text></svg>">
   <script>
     // apply a saved light theme before anything draws, so dark-by-default never flashes
     try {
       if (localStorage.getItem("theme") === "light") document.documentElement.dataset.theme = "light";
       var accent = localStorage.getItem("accent");
-      if (accent && accent !== "blue") document.documentElement.dataset.accent = accent;
+      if (accent && accent !== "gradient") document.documentElement.dataset.accent = accent;
     } catch (e) {}
   </script>
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
@@ -39,12 +39,12 @@
       <div class="swatches">
         <p>Accent colour</p>
         <div class="swatch-row">
+          <button type="button" class="swatch" data-accent="gradient"><i style="background: linear-gradient(120deg, #3b82f6, #8b5cf6)"></i>Gradient</button>
           <button type="button" class="swatch" data-accent="blue"><i style="background: #3b82f6"></i>Blue</button>
           <button type="button" class="swatch" data-accent="violet"><i style="background: #8b5cf6"></i>Violet</button>
           <button type="button" class="swatch" data-accent="emerald"><i style="background: #10b981"></i>Emerald</button>
           <button type="button" class="swatch" data-accent="gold"><i style="background: #f5b400"></i>Gold</button>
           <button type="button" class="swatch" data-accent="lime"><i style="background: #a3e635"></i>Lime</button>
-          <button type="button" class="swatch" data-accent="gradient"><i style="background: linear-gradient(120deg, #3b82f6, #8b5cf6)"></i>Gradient</button>
         </div>
       </div>
     </details>
@@ -88,13 +88,13 @@
 
     var palette = document.querySelector(".palette"), swatches = palette.querySelectorAll(".swatch");
     function mark() {
-      var current = root.dataset.accent || "blue";
+      var current = root.dataset.accent || "gradient";
       swatches.forEach(function (s) { s.setAttribute("aria-pressed", s.dataset.accent === current); });
     }
     mark();
     swatches.forEach(function (s) {
       s.addEventListener("click", function () {
-        if (s.dataset.accent === "blue") delete root.dataset.accent; else root.dataset.accent = s.dataset.accent;
+        if (s.dataset.accent === "gradient") delete root.dataset.accent; else root.dataset.accent = s.dataset.accent;
         try { localStorage.setItem("accent", s.dataset.accent); } catch (e) {}
         mark();
       });

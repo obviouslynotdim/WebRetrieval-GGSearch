@@ -7,9 +7,9 @@
   --text: #e9e9f0;
   --muted: #9b9caf;
   --line: #2a2b37;
-  --accent: #3b82f6;
+  --accent: #6d7cf8;
   --accent-ink: #ffffff;
-  --link: #93c5fd;
+  --link: #a5b4fc;
   --mark: #574a12;
   --mlbb: #22d3ee;
   --dota2: #f87171;
@@ -27,9 +27,9 @@
   --text: #15161c;
   --muted: #646779;
   --line: #e3e4ea;
-  --accent: #2563eb;
+  --accent: #4f46e5;
   --accent-ink: #ffffff;
-  --link: #1e40af;
+  --link: #3730a3;
   --mark: #fde68a;
   --mlbb: #0891b2;
   --dota2: #dc2626;
@@ -38,19 +38,21 @@
 }
 
 /* accent colours, picked from the palette menu in the nav (data-accent on <html>).
-   blue is the default. --accent-fill paints the logo, Search button and hero words,
-   so the gradient option can change just those. */
-:root { --accent-fill: var(--accent); }
+   the blue-to-violet gradient is the default. --accent-fill paints the logo, Search
+   button and hero words, so the gradient only shows there; plain colours fill them solid. */
+:root { --accent-fill: linear-gradient(120deg, #3b82f6, #8b5cf6); }
+:root[data-theme="light"] { --accent-fill: linear-gradient(120deg, #2563eb, #7c3aed); }
+:root[data-accent] { --accent-fill: var(--accent); }
+:root[data-accent="blue"] { --accent: #3b82f6; --link: #93c5fd; }
 :root[data-accent="violet"] { --accent: #8b5cf6; --link: #c4b5fd; }
 :root[data-accent="emerald"] { --accent: #10b981; --link: #6ee7b7; }
 :root[data-accent="gold"] { --accent: #f5b400; --accent-ink: #1a1300; --link: #fcd34d; --mark: #1e3a8a; }
 :root[data-accent="lime"] { --accent: #a3e635; --accent-ink: #141a05; --link: #bef264; }
-:root[data-accent="gradient"] { --accent: #6d7cf8; --link: #a5b4fc; --accent-fill: linear-gradient(120deg, #3b82f6, #8b5cf6); }
+:root[data-theme="light"][data-accent="blue"] { --accent: #2563eb; --link: #1e40af; }
 :root[data-theme="light"][data-accent="violet"] { --accent: #7c3aed; --link: #5b21b6; }
 :root[data-theme="light"][data-accent="emerald"] { --accent: #059669; --link: #065f46; }
 :root[data-theme="light"][data-accent="gold"] { --accent: #b45309; --accent-ink: #ffffff; --link: #92400e; --mark: #bfdbfe; }
 :root[data-theme="light"][data-accent="lime"] { --accent: #4d7c0f; --accent-ink: #ffffff; --link: #3f6212; }
-:root[data-theme="light"][data-accent="gradient"] { --accent: #4f46e5; --link: #3730a3; --accent-fill: linear-gradient(120deg, #2563eb, #7c3aed); }
 
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
