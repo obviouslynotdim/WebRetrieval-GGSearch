@@ -3,6 +3,8 @@
 {% set first = items[0] %}
 {% block title %}{{ first.title }} - GGSearch{% endblock %}
 
+{% block crumbs %}<nav class="crumbs" aria-label="Breadcrumb"><a href="{{ url_for('home') }}">← Home</a> <span>/</span> <a href="{{ url_for('game_page', game=first.game) }}">{{ games[first.game] }}</a> <span>/</span> Story</nav>{% endblock %}
+
 {% block content %}
 <header class="page-head">
   <p class="kicker"><i class="dot g-{{ first.game }}"></i>{{ games[first.game] }} · one story, {{ items|length }} articles from {{ first.sites }} {{ 'site' if first.sites == 1 else 'sites' }}</p>

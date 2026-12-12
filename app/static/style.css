@@ -268,10 +268,17 @@ mark { background: var(--mark); color: inherit; padding: 0 1px; border-radius: 2
 .footer-links a:hover { color: var(--accent); }
 .footer .fine { grid-column: 1 / -1; font-size: .78rem; }
 
+/* breadcrumbs */
+main > .crumbs { padding-top: 18px; }
+.crumbs { font-size: .88rem; color: var(--muted); display: flex; gap: 6px; flex-wrap: wrap; align-items: baseline; }
+.crumbs a { color: var(--muted); text-decoration: none; font-weight: 600; }
+.crumbs a:hover { color: var(--accent); }
+.crumbs span { opacity: .6; }
+main > .crumbs + .page-head { padding-top: 14px; }
+main > .crumbs + .search-top { padding-top: 12px; }
+
 /* judging page */
 .judging { max-width: 860px; padding-top: 20px; }
-.crumbs { font-size: .9rem; color: var(--muted); }
-.crumbs a { text-decoration: none; }
 .judging h1 { font-size: 1.5rem; margin: 14px 0 8px; }
 .hint { color: var(--muted); font-size: .88rem; }
 .saved { color: var(--mlbb); }

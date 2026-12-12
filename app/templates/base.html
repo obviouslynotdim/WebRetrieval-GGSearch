@@ -18,6 +18,7 @@
     </form>
     {% endblock %}
     <div class="nav-links">
+      <a href="{{ url_for('home') }}" class="{{ 'on' if active == 'home' }}">Home</a>
       {% for key, name in games.items() %}
         <a href="{{ url_for('game_page', game=key) }}" class="{{ 'on' if active == key }}"><i class="dot g-{{ key }}"></i>{{ name }}</a>
       {% endfor %}
@@ -27,6 +28,7 @@
 </nav>
 
 <main class="{% block mainclass %}page{% endblock %}">
+{% block crumbs %}{% endblock %}
 {% block content %}{% endblock %}
 </main>
 

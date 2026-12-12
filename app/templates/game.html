@@ -3,6 +3,8 @@
 {% set active = game %}
 {% block title %}{{ games[game] }} news - GGSearch{% endblock %}
 
+{% block crumbs %}<nav class="crumbs" aria-label="Breadcrumb"><a href="{{ url_for('home') }}">← Home</a> <span>/</span> {{ games[game] }}</nav>{% endblock %}
+
 {% block content %}
 <header class="page-head g-head-{{ game }}">
   <p class="kicker"><i class="dot g-{{ game }}"></i>{{ game_long[game] }}</p>

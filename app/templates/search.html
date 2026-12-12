@@ -3,6 +3,8 @@
 {% block title %}{{ params.q }} - GGSearch{% endblock %}
 {% block navsearch %}{% endblock %}
 
+{% block crumbs %}<nav class="crumbs" aria-label="Breadcrumb"><a href="{{ url_for('home') }}">← Home</a> <span>/</span> Search</nav>{% endblock %}
+
 {% block content %}
 <div class="search-top">
   {{ search_form(params) }}
