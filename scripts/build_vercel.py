@@ -49,6 +49,8 @@ def main():
     (OUT / "requirements.txt").write_text("\n".join(wanted) + "\n")
     (OUT / ".python-version").write_text("3.12\n")
     (OUT / "main.py").write_text(MAIN)
+    # run in Singapore, close to our readers (the default is the US)
+    (OUT / "vercel.json").write_text('{"regions": ["sin1"]}\n')
 
     size = sum(f.stat().st_size for f in OUT.rglob("*") if f.is_file()) / 1e6
     print(f"{OUT.relative_to(ROOT)} is ready ({size:.0f} MB)")

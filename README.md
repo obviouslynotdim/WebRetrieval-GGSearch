@@ -4,6 +4,8 @@ A search engine for esports news in Southeast Asia (MLBB, Dota 2, Valorant).
 
 Team 4 project for Information Web Retrieval Analytics, Cambodia Academy of Digital Technology.
 
+**Live site: https://ggsearch.vercel.app**
+
 ## Contents
 
 | Section | What's inside |
