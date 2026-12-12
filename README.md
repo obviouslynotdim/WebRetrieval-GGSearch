@@ -6,7 +6,7 @@ Team 4 project for Information Web Retrieval Analytics, Cambodia Academy of Digi
 
 ## Pipeline
 
-1. **Crawl** with Scrapy from site sitemaps (robots.txt respected, 2s delay); Liquipedia through its API
+1. **Crawl** with Scrapy: WordPress APIs, news pages and sitemaps (robots.txt respected, ~2s between requests)
 2. **Extract and clean** title, date, game and article text
 3. **Group duplicate stories** with MinHash
 4. **Index** with our own inverted index and a team nickname list
@@ -123,8 +123,8 @@ python -m ggsearch.search "latest dota 2 roster changes" --run bm25
 python -m ggsearch.search "latest dota 2 roster changes" --run full
 ```
 
-The nickname list is hand-made for now. Liquipedia's robots.txt asks crawlers not to use
-its API, so we didn't pull names from there automatically.
+The nickname list is hand-made. Liquipedia's terms don't allow pulling it from their site
+automatically (see Data sources).
 
 Full pipeline after a crawl:
 
@@ -150,6 +150,8 @@ what the ranker did with the query (nicknames it matched, recency, game hint).
 The app loads the index once at startup, so restart it after rebuilding the index.
 
 ## Evaluation
+
+Results go in [docs/results.md](docs/results.md) once the questions are judged.
 
 40 test questions and the scripts to judge and score them are in `eval/`. Judge in the
 browser at `/judge` (run the app first). See [eval/README.md](eval/README.md) for the steps
@@ -183,6 +185,8 @@ Changes from the proposal:
 - No Liquipedia. Its API terms say api.php is for editing and "use of the API for non-editing
   purposes is not supported", and automated access to its normal pages "is not permitted".
   Data use needs an approved key for their LiquipediaDB API. Without that, the nickname list
-  (`ggsearch/aliases.tsv`) is hand-made instead of taken from Liquipedia. Run `python scripts/check_sources.py` to re-check access.
+  (`ggsearch/aliases.tsv`) is hand-made instead of taken from Liquipedia.
+
+Run `python scripts/check_sources.py` to re-check access.
 
 Crawled data is not committed to this repo.

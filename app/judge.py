@@ -27,9 +27,11 @@ def read_rows(path=JUDGMENTS):
         reader = csv.DictReader(f)
         rows = list(reader)
         fields = list(reader.fieldnames)
-    if "note" not in fields:
-        fields.append("note")
+    for extra in ("judged_by", "note"):
+        if extra not in fields:
+            fields.append(extra)
     for r in rows:
+        r.setdefault("judged_by", "")
         r.setdefault("note", "")
     return rows, fields
 
@@ -95,8 +97,12 @@ def question(qid):
     if request.method == "POST":
         for r in mine:
             rel = request.form.get(f"rel_{r['doc_id']}", "")
-            r["rel"] = rel if rel in GRADES else ""
-            r["note"] = request.form.get(f"note_{r['doc_id']}", "").strip()
+            rel = rel if rel in GRADES else ""
+            note = request.form.get(f"note_{r['doc_id']}", "").strip()
+            if rel != r["rel"] or (rel and r["judged_by"] != r["judge"]):
+                # a person saved this grade on the page (confirming or changing it)
+                r["judged_by"] = r["judge"] if rel else ""
+            r["rel"], r["note"] = rel, note
         write_rows(rows, fields)
 
         judge = mine[0]["judge"]

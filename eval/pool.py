@@ -8,6 +8,9 @@ questions. Fill in the `rel` column:
     1  related and somewhat useful, but not the answer
     0  not useful
 
+`judged_by` is filled in by the /judge page with the name of whoever saved
+the grade.
+
 Re-running keeps every rel already filled in and only adds new rows, so it's
 safe after re-crawling or changing the ranker.
 
@@ -28,7 +31,7 @@ QUESTIONS = EVAL / "questions.tsv"
 JUDGMENTS = EVAL / "judgments.csv"
 DEPTH = 10
 JUDGES = ["Sethavathanak", "Layeang", "Sokhunmony", "Visal", "Haysan"]
-COLUMNS = ["judge", "qid", "query", "title", "source", "date", "url", "doc_id", "rel"]
+COLUMNS = ["judge", "qid", "query", "title", "source", "date", "url", "doc_id", "rel", "judged_by", "note"]
 
 
 def load_questions(path=QUESTIONS):
@@ -61,12 +64,12 @@ def main():
                     continue
                 rows[key] = {"judge": judge, "qid": q["qid"], "query": q["query"], "title": hit["title"],
                              "source": hit["source"], "date": hit["date"][:10], "url": hit["url"],
-                             "doc_id": hit["id"], "rel": ""}
+                             "doc_id": hit["id"], "rel": "", "judged_by": "", "note": ""}
                 added += 1
 
     ordered = sorted(rows.values(), key=lambda r: (r["qid"], r["title"].lower()))
     with open(JUDGMENTS, "w", encoding="utf8", newline="") as f:
-        writer = csv.DictWriter(f, fieldnames=COLUMNS)
+        writer = csv.DictWriter(f, fieldnames=COLUMNS, restval="")
         writer.writeheader()
         writer.writerows(ordered)
 

@@ -7,6 +7,8 @@ need to) and put in `correct`:
     y  all the articles are about the same story
     n  at least one doesn't belong
 
+and your name in `checked_by`.
+
 Run again after filling it in to get the precision of the grouping, which
 goes in the report next to the "how much news is repeated" number.
 
@@ -37,14 +39,14 @@ def make_sheet():
 
     with open(CHECK, "w", encoding="utf8", newline="") as f:
         writer = csv.writer(f)
-        writer.writerow(["cluster_id", "articles", "sites", "titles", "urls", "correct"])
+        writer.writerow(["cluster_id", "articles", "sites", "titles", "urls", "correct", "checked_by"])
         for cid in picked:
             arts = sorted(clusters[cid], key=lambda a: a["date"])
             writer.writerow([
                 cid, len(arts), len({a["source"] for a in arts}),
                 " || ".join(f"[{a['source']} {a['date'][:10]}] {a['title']}" for a in arts),
                 " ".join(a["url"] for a in arts),
-                "",
+                "", "",
             ])
     print(f"{len(picked)} of {len(multi)} multi-article stories -> {CHECK.relative_to(ROOT)}")
     print("fill in the `correct` column with y or n, then run this again")
