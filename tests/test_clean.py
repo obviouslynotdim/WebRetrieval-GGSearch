@@ -1,4 +1,4 @@
-from ggsearch.clean import clean_row, html_to_text, parse_date, url_key
+from ggsearch.clean import clean_row, first_image, html_to_text, parse_date, url_key
 
 
 def test_paragraphs_one_per_line():
@@ -82,3 +82,15 @@ def test_drops_related_article_links():
         "Team Liquid\n"
         "He said PSG.LGD won their lower bracket series 2-1 against beastcoast."
     )
+
+
+def test_first_image():
+    html = (
+        '<p>text</p><img src="data:image/gif;base64,xx"><img src="/x/flag-ph.png">'
+        '<span class="wf-hover-card"><img src="//owcdn.net/team-logo.png"></span>'
+        '<figure><img src="//owcdn.net/img/photo.jpg"></figure><img src="https://b/second.jpg">'
+    )
+    assert first_image(html) == "https://owcdn.net/img/photo.jpg"
+    assert first_image('<img src="https://static.gosugamers.net/a/b.webp?w=100">') == "https://static.gosugamers.net/a/b.webp"
+    assert first_image("<p>no pictures</p>") is None
+    assert first_image(None) is None

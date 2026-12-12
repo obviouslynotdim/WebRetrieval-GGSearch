@@ -3,7 +3,7 @@
 Reads data/raw/*.jsonl, writes data/processed/articles.jsonl with one
 article per line:
 
-    id, url, source, game, kind, title, date, text, words
+    id, url, source, game, kind, title, date, text, words, image
 
     python -m ggsearch.clean
 """
@@ -96,6 +96,26 @@ def html_to_text(html):
     return "\n".join(paras)
 
 
+def first_image(html):
+    """Url of the first real picture in the article (for result cards), or None."""
+    if not html or not html.strip():
+        return None
+    root = lxml.html.fragment_fromstring(html, create_parent="div")
+    for el in root.xpath(DROP):
+        el.drop_tree()
+    for img in root.iter("img"):
+        src = (img.get("src") or img.get("data-src") or "").strip()
+        if not src or src.startswith("data:") or src.endswith(".svg") or "flag" in src:
+            continue
+        if src.startswith("//"):
+            src = "https:" + src
+        if not src.startswith("http"):
+            continue
+        # gosugamers serves tiny previews with ?w=100; drop it for the full picture
+        return re.sub(r"\?w=\d+$", "", src)
+    return None
+
+
 def parse_date(value):
     """Any ISO-ish date from the crawlers -> 'YYYY-MM-DDTHH:MM:SSZ' in UTC, or None."""
     if not value:
@@ -131,6 +151,7 @@ def clean_row(row):
         "date": parse_date(row.get("date")),
         "text": text,
         "words": len(text.split()),
+        "image": first_image(row.get("html")),
     }
 
 
