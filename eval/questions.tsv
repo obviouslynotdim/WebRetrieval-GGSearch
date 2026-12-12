@@ -1,0 +1,41 @@
+qid	query	tags
+q01	who won MSC 2025	result
+q02	RRQ roster change	alias,roster
+q03	TI grand final result	alias,result
+q04	latest Dota 2 roster changes	recent,roster
+q05	who won TI11	alias,result
+q06	Team Spirit TI12	alias,result
+q07	Blacklist International M3 champion	result
+q08	ECHO M4 world champion	result,cross-site
+q09	OhMyV33nus MVP	player,cross-site
+q10	latest MPL PH results	recent,result
+q11	Paper Rex Masters Toronto	result
+q12	PRX roster 2025	alias,roster
+q13	Sentinels Sacy	player,roster
+q14	latest Valorant roster moves	recent,roster
+q15	Team Liquid VCT EMEA	ambiguous,result
+q16	Liquid Dota 2 roster	ambiguous,roster
+q17	Falcons MPL PH	ambiguous
+q18	Team Falcons Dota 2	ambiguous
+q19	Sibol Asian Games MLBB	result
+q20	NAVI Dota 2 roster	alias,roster
+q21	EG Arteezy	alias,player
+q22	Tundra TI11 champions	alias,result
+q23	Gaimin Gladiators Lima Major	result
+q24	KarlTzy	player
+q25	AP Bren M5 world champion	alias,result
+q26	Kairi ONIC	player
+q27	MPL ID Season 13 champion	result
+q28	Esports World Cup MLBB	alias
+q29	VCT Champions 2023 winner	alias,result
+q30	Fnatic Masters Tokyo	result
+q31	RRQ Valorant Kushy	alias,player
+q32	Dota 2 patch 7.39	patch
+q33	BLAST Slam Dota 2	result
+q34	latest RRQ news	recent,alias
+q35	Xtreme Gaming NothingToSay	roster,cross-site
+q36	Riyadh Masters 2024	result
+q37	MPL PH Season 15 playoffs	result
+q38	latest Team Liquid PH news	recent,alias,ambiguous
+q39	DRX Valorant roster	roster
+q40	TNC Predator	alias

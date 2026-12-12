@@ -149,6 +149,11 @@ what the ranker did with the query (nicknames it matched, recency, game hint).
 
 The app loads the index once at startup, so restart it after rebuilding the index.
 
+## Evaluation
+
+40 test questions and the scripts to judge and score them are in `eval/`. See
+[eval/README.md](eval/README.md) for the steps and judging rules.
+
 ## Team
 
 | Member | Main job |
