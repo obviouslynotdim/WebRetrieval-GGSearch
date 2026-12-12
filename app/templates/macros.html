@@ -25,7 +25,7 @@
 <form method="get" action="{{ url_for('search') }}" class="search {{ 'big' if big }}">
   <div class="box">
     <input type="search" name="q" value="{{ params.q }}" placeholder="who won TI11, RRQ roster change…"
-           autocomplete="off" {% if big %}autofocus{% endif %} aria-label="Search">
+           autocomplete="off" {% if big %}data-focus{% endif %} aria-label="Search">
     <button type="submit">Search</button>
   </div>
   <div class="filters">
