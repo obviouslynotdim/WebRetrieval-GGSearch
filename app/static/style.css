@@ -37,6 +37,21 @@
   --shadow: 0 1px 2px rgba(20, 16, 40, .06), 0 4px 16px rgba(20, 16, 40, .05);
 }
 
+/* accent colours, picked from the palette menu in the nav (data-accent on <html>).
+   blue is the default. --accent-fill paints the logo, Search button and hero words,
+   so the gradient option can change just those. */
+:root { --accent-fill: var(--accent); }
+:root[data-accent="violet"] { --accent: #8b5cf6; --link: #c4b5fd; }
+:root[data-accent="emerald"] { --accent: #10b981; --link: #6ee7b7; }
+:root[data-accent="gold"] { --accent: #f5b400; --accent-ink: #1a1300; --link: #fcd34d; --mark: #1e3a8a; }
+:root[data-accent="lime"] { --accent: #a3e635; --accent-ink: #141a05; --link: #bef264; }
+:root[data-accent="gradient"] { --accent: #6d7cf8; --link: #a5b4fc; --accent-fill: linear-gradient(120deg, #3b82f6, #8b5cf6); }
+:root[data-theme="light"][data-accent="violet"] { --accent: #7c3aed; --link: #5b21b6; }
+:root[data-theme="light"][data-accent="emerald"] { --accent: #059669; --link: #065f46; }
+:root[data-theme="light"][data-accent="gold"] { --accent: #b45309; --accent-ink: #ffffff; --link: #92400e; --mark: #bfdbfe; }
+:root[data-theme="light"][data-accent="lime"] { --accent: #4d7c0f; --accent-ink: #ffffff; --link: #3f6212; }
+:root[data-theme="light"][data-accent="gradient"] { --accent: #4f46e5; --link: #3730a3; --accent-fill: linear-gradient(120deg, #2563eb, #7c3aed); }
+
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
 body {
@@ -72,7 +87,7 @@ code { background: var(--surface); border: 1px solid var(--line); border-radius:
   display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
 }
 .brand { font-weight: 800; font-size: 1.2rem; letter-spacing: -.02em; color: var(--text); text-decoration: none; display: inline-flex; align-items: center; gap: 2px; }
-.brand .mark { background: var(--accent); color: var(--accent-ink); border-radius: 7px; padding: 1px 6px; margin-right: 4px; font-size: .95rem; }
+.brand .mark { background: var(--accent-fill); color: var(--accent-ink); border-radius: 7px; padding: 1px 6px; margin-right: 4px; font-size: .95rem; }
 .brand.small { font-size: 1.05rem; }
 .nav-search { flex: 1; min-width: 160px; max-width: 420px; }
 .nav-search input {
@@ -87,6 +102,22 @@ code { background: var(--surface); border: 1px solid var(--line); border-radius:
 }
 .nav-links a:hover { background: var(--surface); }
 .nav-links a.on { background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); }
+.palette { position: relative; flex: none; }
+.palette summary { list-style: none; }
+.palette summary::-webkit-details-marker { display: none; }
+.swatches {
+  position: absolute; right: 0; top: calc(100% + 8px); z-index: 20; width: 220px; padding: 12px;
+  background: var(--raised); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 10px 30px rgba(0, 0, 0, .35);
+}
+.swatches p { margin: 0 0 10px; font-size: .8rem; font-weight: 600; color: var(--muted); }
+.swatch-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.swatch {
+  display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 2px; cursor: pointer;
+  font: inherit; font-size: .72rem; color: var(--muted); background: none; border: 1px solid transparent; border-radius: 8px;
+}
+.swatch i { width: 26px; height: 26px; border-radius: 50%; display: block; box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .15); }
+.swatch:hover { border-color: var(--line); color: var(--text); }
+.swatch[aria-pressed="true"] { border-color: var(--accent); color: var(--text); }
 .theme-toggle {
   width: 36px; height: 36px; display: grid; place-items: center; flex: none; cursor: pointer;
   color: var(--text); background: var(--surface); border: 1px solid var(--line); border-radius: 10px;
@@ -108,7 +139,7 @@ main.page, main.home { max-width: var(--wide); margin: 0 auto; padding: 0 16px 4
 /* hero */
 .hero { text-align: center; padding: 56px 0 8px; max-width: 760px; margin: 0 auto; }
 .hero h1 { font-size: clamp(2rem, 5vw, 3.1rem); letter-spacing: -.035em; margin: 0 0 12px; }
-.hero h1 span { color: var(--accent); }
+.hero h1 span { background: var(--accent-fill); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .lead { color: var(--muted); font-size: 1.05rem; margin: 0 auto 26px; max-width: 620px; }
 .try { margin: 16px 0 0; }
 .try a {
@@ -126,7 +157,7 @@ main.page, main.home { max-width: var(--wide); margin: 0 auto; padding: 0 16px 4
 .search.big .box input { padding: 15px 18px; font-size: 1.05rem; }
 .box input:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
 .box button {
-  padding: 0 20px; font: inherit; font-weight: 700; color: var(--accent-ink); background: var(--accent);
+  padding: 0 20px; font: inherit; font-weight: 700; color: var(--accent-ink); background: var(--accent-fill);
   border: 0; border-radius: 12px; cursor: pointer;
 }
 .box button:hover { filter: brightness(1.06); }
