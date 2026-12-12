@@ -173,13 +173,14 @@ main.page, main.home { max-width: var(--wide); margin: 0 auto; padding: 0 16px 4
 /* cards */
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
 
-/* latest news highlights: two cards at a time, one on phones; home.html scrolls them */
+/* latest news highlights: three cards at a time, two on tablets, one on phones; home.html scrolls them */
 .slides {
   position: relative; display: flex; gap: 16px; padding: 4px 0 16px;
   overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none;
 }
 .slides::-webkit-scrollbar { display: none; }
-.slides .card { flex: 0 0 calc((100% - 16px) / 2); min-width: 0; scroll-snap-align: start; }
+.slides .card { flex: 0 0 calc((100% - 32px) / 3); min-width: 0; scroll-snap-align: start; }
+@media (max-width: 900px) { .slides .card { flex-basis: calc((100% - 16px) / 2); } }
 .slide-controls { display: flex; gap: 6px; }
 .slide-controls button {
   width: 32px; height: 32px; display: grid; place-items: center; padding: 0; font: inherit; line-height: 1; cursor: pointer;
