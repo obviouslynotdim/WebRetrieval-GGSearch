@@ -1,0 +1,52 @@
+{% macro thumb(a, size='') %}
+<div class="thumb g-bg-{{ a.game }} {{ size }}">
+  <span class="thumb-label">{{ games[a.game] }}</span>
+  {% if a.image %}<img src="{{ a.image }}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">{% endif %}
+</div>
+{% endmacro %}
+
+{% macro news_card(a, big=False) %}
+<article class="card news {{ 'big' if big }}">
+  <a class="card-link" href="{{ a.url }}" target="_blank" rel="noopener">
+    {{ thumb(a) }}
+    <div class="card-body">
+      <div class="meta"><span class="game g-{{ a.game }}">{{ games[a.game] }}</span> {{ sources.get(a.source, a.source) }} · {{ a.date|nice_date }}</div>
+      <h3>{{ a.title }}</h3>
+      {% if big and a.excerpt %}<p class="excerpt">{{ a.excerpt }}</p>{% endif %}
+    </div>
+  </a>
+  {% if a.also %}
+    <a class="also-chip" href="{{ url_for('story', cluster_id=a.cluster_id) }}">+{{ a.also }} more {{ 'report' if a.also == 1 else 'reports' }}</a>
+  {% endif %}
+</article>
+{% endmacro %}
+
+{% macro search_form(params, big=False) %}
+<form method="get" action="{{ url_for('search') }}" class="search {{ 'big' if big }}">
+  <div class="box">
+    <input type="search" name="q" value="{{ params.q }}" placeholder="who won TI11, RRQ roster change…"
+           autocomplete="off" {% if big %}autofocus{% endif %} aria-label="Search">
+    <button type="submit">Search</button>
+  </div>
+  <div class="filters">
+    <label>Game
+      <select name="game">
+        <option value="">All games</option>
+        {% for key, name in games.items() %}
+        <option value="{{ key }}" {% if params.game == key %}selected{% endif %}>{{ name }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>From <input type="date" name="since" value="{{ params.since }}"></label>
+    <label>To <input type="date" name="until" value="{{ params.until }}"></label>
+    <label class="check"><input type="checkbox" name="guides" value="hide" {% if params.guides == 'hide' %}checked{% endif %}> Hide guides</label>
+    <label>Ranking
+      <select name="mode">
+        {% for key, name in modes.items() %}
+        <option value="{{ key }}" {% if params.mode == key %}selected{% endif %}>{{ name }}</option>
+        {% endfor %}
+      </select>
+    </label>
+  </div>
+</form>
+{% endmacro %}

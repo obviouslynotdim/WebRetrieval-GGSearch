@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} - GGSearch{% endblock %}
+
+{% block content %}
+<header class="page-head">
+  <h1>{{ title }}</h1>
+  <p class="muted">{{ text }}</p>
+  <p><a href="{{ url_for('home') }}">← Back to the home page</a></p>
+</header>
+{% endblock %}

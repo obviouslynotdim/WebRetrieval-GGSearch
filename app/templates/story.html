@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% from "macros.html" import thumb with context %}
+{% set first = items[0] %}
+{% block title %}{{ first.title }} - GGSearch{% endblock %}
+
+{% block content %}
+<header class="page-head">
+  <p class="kicker"><i class="dot g-{{ first.game }}"></i>{{ games[first.game] }} · one story, {{ items|length }} articles from {{ first.sites }} {{ 'site' if first.sites == 1 else 'sites' }}</p>
+  <h1>{{ first.title }}</h1>
+  <p class="muted">Grouped because they're about the same game, came out within two days of each other and
+    share most of their key words. Earliest first.</p>
+</header>
+
+<ol class="timeline">
+  {% for a in items %}
+  <li>
+    <a class="story-item" href="{{ a.url }}" target="_blank" rel="noopener">
+      {{ thumb(a, 'small') }}
+      <div>
+        <div class="meta">{{ sources.get(a.source, a.source) }} · {{ a.date|nice_date }}</div>
+        <h3>{{ a.title }}</h3>
+        <p class="excerpt">{{ a.excerpt }}</p>
+      </div>
+    </a>
+  </li>
+  {% endfor %}
+</ol>
+{% endblock %}

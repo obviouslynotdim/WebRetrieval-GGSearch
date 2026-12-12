@@ -1,7 +1,16 @@
-"""GGSearch web page.
+"""GGSearch web app.
 
-    flask --app app run --debug        (from the project root)
-    python -m app
+    python -m app                      http://127.0.0.1:5000
+    flask --app app run --debug        same thing, auto-reloads
+
+Pages:
+    /                   home: search, latest news, big stories, per-game rows
+    /search?q=...       search results
+    /game/<game>        latest news for one game
+    /story/<cluster>    every site's article about one story
+    /about              how it works
+    /judge              judging page for the evaluation
+    /api/search?q=...   results as JSON
 
 Needs the index: python -m ggsearch.clean && python -m ggsearch.dedup && python -m ggsearch.index
 """
@@ -11,7 +20,8 @@ import time
 from collections import Counter, defaultdict
 from datetime import date
 
-from flask import Flask, jsonify, render_template, request
+import numpy as np
+from flask import Flask, abort, jsonify, redirect, render_template, request, url_for
 from markupsafe import Markup, escape
 
 from app.judge import bp as judge_bp
@@ -19,37 +29,36 @@ from ggsearch.index import ARTICLES, INDEX_PATH, Index
 from ggsearch.search import RUNS, Searcher
 
 PER_PAGE = 10
+GRID_PAGE = 24
 GAMES = {"mlbb": "MLBB", "dota2": "Dota 2", "valorant": "Valorant"}
+GAME_LONG = {"mlbb": "Mobile Legends: Bang Bang", "dota2": "Dota 2", "valorant": "Valorant"}
 SOURCES = {"oneesports": "ONE Esports", "tiebreakertimes": "Tiebreaker Times", "gosugamers": "GosuGamers",
            "vlr": "VLR.gg"}
 MODES = {"full": "GGSearch", "bm25": "Plain BM25"}
 EXAMPLES = ["RRQ roster change", "who won TI11", "latest Dota 2 roster changes", "MPL PH finals MVP",
             "Paper Rex Masters", "Blacklist International M3"]
 
-# home page cards: what GGSearch does on top of plain BM25, each with a query that shows it.
+# feature cards: what GGSearch does on top of plain BM25, each with a query that shows it.
 # compare=True adds a link to the same query with plain BM25
 HIGHLIGHTS = [
-    {"title": "Team nicknames",
+    {"title": "Team nicknames", "icon": "Aa",
      "text": "RRQ is Rex Regum Qeon, TI is The International. Both names find the same articles.",
      "query": "TI grand final", "compare": True},
-    {"title": "Knows what's recent",
+    {"title": "Knows what's recent", "icon": "↑",
      "text": "Ask for the latest and newer articles move up. Other questions aren't affected.",
      "query": "latest Dota 2 roster changes", "compare": True},
-    {"title": "Guesses the game",
+    {"title": "Guesses the game", "icon": "◎",
      "text": "Team Falcons play MLBB and Dota 2. Mention TI, MPL or VCT and the other games drop down the list.",
      "query": "Falcons TI", "compare": True},
-    {"title": "Headlines count more",
+    {"title": "Headlines count more", "icon": "H",
      "text": "Words in the title weigh more than a passing mention deep in the article.",
      "query": "KarlTzy MVP", "compare": True},
-    {"title": "Same story, one result",
+    {"title": "Same story, one result", "icon": "≡",
      "text": "When several sites cover the same news, you get one result with the others folded under it.",
      "query": "OhMyV33nus MVP"},
-    {"title": "Patch numbers",
+    {"title": "Patch numbers", "icon": "#",
      "text": "Version numbers stay whole, so 7.39 doesn't match every patch ever released.",
      "query": "Dota 2 patch 7.39"},
-    {"title": "Filters",
-     "text": "Narrow by game and date, and hide hero guides and skin posts.",
-     "query": "Team Liquid", "params": {"game": "valorant", "since": "2025-01-01", "guides": "hide"}},
 ]
 
 
@@ -133,23 +142,65 @@ def create_app():
     texts = load_texts()
     app.config["TEXTS"] = texts
     app.register_blueprint(judge_bp)
+
     clusters = defaultdict(list)
     for n, doc in enumerate(index.docs):
         clusters[doc["cluster_id"]].append(n)
 
+    # newest first, for the home page and game pages
+    by_date = np.argsort(-index.date.astype("int64"), kind="stable")
+    news_by_date = [n for n in by_date if index.docs[n]["kind"] == "news"]
+
+    def card(n):
+        doc = index.docs[n]
+        text = texts.get(doc["id"], "")
+        excerpt = text.split("\n")[0][:180]
+        if len(text.split("\n")[0]) > 180:
+            excerpt = excerpt[:excerpt.rfind(" ")] + " …"
+        members = clusters[doc["cluster_id"]]
+        return {**doc, "excerpt": excerpt, "also": len(members) - 1,
+                "sites": len({index.docs[m]["source"] for m in members})}
+
+    def latest_mixed(n_lead=2, n=8, window=60):
+        """Home page: two recent stories with a picture up top, then the newest news
+        from each game in turn, so one busy site doesn't fill the whole section."""
+        recent = news_by_date[:window * len(GAMES)]
+        lead = [i for i in recent if index.docs[i]["image"]][:n_lead]
+        queues = {g: [i for i in news_by_date if index.docs[i]["game"] == g and i not in lead] for g in GAMES}
+        rest = []
+        while len(rest) < n and any(queues.values()):
+            for g in GAMES:
+                if queues[g] and len(rest) < n:
+                    rest.append(queues[g].pop(0))
+        return [card(i) for i in lead], [card(i) for i in rest]
+
+    def latest(game=None, n=6, offset=0, guides=False):
+        pool = by_date if guides else news_by_date
+        picked = [i for i in pool if game is None or index.docs[i]["game"] == game]
+        return [card(i) for i in picked[offset:offset + n]], len(picked)
+
+    # stories that more than one site covered, newest first
+    big_stories = sorted(
+        (members for members in clusters.values() if len({index.docs[m]["source"] for m in members}) > 1),
+        key=lambda members: max(index.docs[m]["date"] for m in members), reverse=True,
+    )
+
     stats = {
         "articles": len(index),
-        "sources": len({d["source"] for d in index.docs}),
         "first": nice_date(str(index.date.min())),
         "last": nice_date(str(index.date.max())),
         "by_game": Counter(d["game"] for d in index.docs),
         "by_source": Counter(d["source"] for d in index.docs),
-        "stories": sum(1 for members in clusters.values() if len(members) > 1),
+        "stories": len(big_stories),
     }
 
     app.jinja_env.filters["nice_date"] = nice_date
     # for page links: same search, different page, without empty params in the url
     app.jinja_env.filters["dict_update"] = lambda d, **kw: {k: v for k, v in {**d, **kw}.items() if v not in ("", None)}
+
+    @app.context_processor
+    def shared():
+        return {"games": GAMES, "game_long": GAME_LONG, "sources": SOURCES, "modes": MODES, "stats": stats}
 
     def run_search(args):
         q = args.get("q", "").strip()
@@ -179,15 +230,49 @@ def create_app():
 
     @app.route("/")
     def home():
+        if request.args.get("q"):
+            # old links put the query on the home page
+            return redirect(url_for("search", **request.args))
+        lead, top = latest_mixed()
+        shown = {a["id"] for a in lead + top}
+        rows = {g: [a for a in latest(game=g, n=8)[0] if a["id"] not in shown][:4] for g in GAMES}
+        stories = [card(min(m, key=lambda i: index.docs[i]["date"])) for m in big_stories[:4]]
+        return render_template("home.html", lead=lead, top=top, rows=rows, stories=stories,
+                               examples=EXAMPLES, highlights=HIGHLIGHTS)
+
+    @app.route("/search")
+    def search():
         try:
             hits, params, has_next, took, notes = run_search(request.args)
         except ValueError:
-            return render_template("index.html", error="Dates should look like 2025-01-31.", params=request.args,
-                                   hits=[], games=GAMES, sources=SOURCES, modes=MODES, stats=stats,
-                                   examples=EXAMPLES, highlights=HIGHLIGHTS, notes=[]), 400
-        return render_template("index.html", hits=hits, params=params, has_next=has_next, took=took,
-                               notes=notes, games=GAMES, sources=SOURCES, modes=MODES, stats=stats,
-                               examples=EXAMPLES, highlights=HIGHLIGHTS, error=None)
+            return render_template("search.html", error="Dates should look like 2025-01-31.", params=request.args,
+                                   hits=[], notes=[], has_next=False, took=0), 400
+        if not params["q"]:
+            return redirect(url_for("home"))
+        return render_template("search.html", hits=hits, params=params, has_next=has_next, took=took,
+                               notes=notes, error=None)
+
+    @app.route("/game/<game>")
+    def game_page(game):
+        if game not in GAMES:
+            abort(404)
+        page = max(1, request.args.get("page", 1, type=int))
+        guides = request.args.get("guides") == "show"
+        items, total = latest(game=game, n=GRID_PAGE, offset=(page - 1) * GRID_PAGE, guides=guides)
+        return render_template("game.html", game=game, items=items, total=total, page=page,
+                               has_next=page * GRID_PAGE < total, guides=guides)
+
+    @app.route("/story/<cluster_id>")
+    def story(cluster_id):
+        members = clusters.get(cluster_id)
+        if not members:
+            abort(404)
+        items = sorted((card(n) for n in members), key=lambda c: c["date"])
+        return render_template("story.html", items=items)
+
+    @app.route("/about")
+    def about():
+        return render_template("about.html", highlights=HIGHLIGHTS)
 
     @app.route("/api/search")
     def api_search():
@@ -198,5 +283,10 @@ def create_app():
         out = [{k: h[k] for k in ("id", "url", "title", "source", "game", "date", "score", "cluster_id")}
                | {"also": [a["url"] for a in h["also"]]} for h in hits]
         return jsonify(query=params, results=out, has_next=has_next, ms=round(took, 1), notes=notes)
+
+    @app.errorhandler(404)
+    def not_found(_):
+        return render_template("message.html", title="Page not found",
+                               text="That page doesn't exist. Try a search instead."), 404
 
     return app

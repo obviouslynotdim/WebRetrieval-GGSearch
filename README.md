@@ -132,22 +132,26 @@ Full pipeline after a crawl:
 python -m ggsearch.clean && python -m ggsearch.dedup && python -m ggsearch.index
 ```
 
-## Search page
+## Web app
 
 ```bash
-python -m app                 # http://127.0.0.1:5000
+python -m app                 # http://127.0.0.1:5000  (use 127.0.0.1: on macOS, localhost:5000 is AirPlay)
 flask --app app run --debug   # same thing, auto-reloads on code changes
 ```
 
-Search box with filters for game, date range and guides, plus a **Ranking** switch between
-GGSearch (all tweaks) and plain BM25, so you can compare the two on the same query.
-Each result shows a snippet with the query words highlighted and, if other sites covered
-the same story, a "Same story on N other pages" list. A short note above the results says
-what the ranker did with the query (nicknames it matched, recency, game hint).
+| Page | What's there |
+|---|---|
+| `/` | Big search box, latest news cards from each game, stories several sites covered, a row per game, and cards showing what GGSearch does that plain BM25 doesn't |
+| `/search?q=...` | Results with highlighted snippets and pictures, filters (game, dates, hide guides), a switch to compare with plain BM25, and notes on what the ranker did with the query |
+| `/game/mlbb`, `/game/dota2`, `/game/valorant` | Newest news for one game as cards, with a search box limited to that game |
+| `/story/<id>` | Every site's article about one story, earliest first |
+| `/about` | How it works: pipeline, ranking tweaks, data, team |
+| `/judge` | Judging page for the evaluation |
+| `/api/search?q=...` | Search results as JSON |
 
-`/api/search?q=...` returns the same results as JSON (same parameters as the page).
-
-The app loads the index once at startup, so restart it after rebuilding the index.
+Card pictures are the first image in each article, loaded from the source site. Articles
+without one get a card in the game's colour. The app loads the index once at startup, so
+restart it after rebuilding the index.
 
 ## Evaluation
 

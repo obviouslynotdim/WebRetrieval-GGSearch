@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% from "macros.html" import search_form, thumb with context %}
+{% block title %}{{ params.q }} - GGSearch{% endblock %}
+{% block navsearch %}{% endblock %}
+
+{% block content %}
+<div class="search-top">
+  {{ search_form(params) }}
+</div>
+
+{% if error %}
+  <p class="error">{{ error }}</p>
+{% else %}
+  <p class="meta-line">
+    {% if hits %}Page {{ params.page }} · {{ "%.0f"|format(took) }} ms{% else %}No results for “{{ params.q }}”{% endif %}
+    {% if params.mode == 'bm25' %} · plain BM25, no tweaks ·
+      <a href="{{ url_for('search', **(params | dict_update(mode='full', page=1))) }}">switch to GGSearch</a>
+    {% elif hits %} · <a href="{{ url_for('search', **(params | dict_update(mode='bm25', page=1))) }}">compare with plain BM25</a>
+    {% endif %}
+  </p>
+  {% if notes %}
+    <ul class="notes">{% for n in notes %}<li>{{ n }}</li>{% endfor %}</ul>
+  {% endif %}
+
+  <ol class="results">
+  {% for h in hits %}
+    <li class="result">
+      <div class="result-text">
+        <div class="meta">
+          <span class="game g-{{ h.game }}">{{ games[h.game] }}</span>
+          {{ sources.get(h.source, h.source) }} · {{ h.date|nice_date }}
+          {% if h.kind == 'guide' %}<span class="tag">guide</span>{% endif %}
+        </div>
+        <a class="title" href="{{ h.url }}" target="_blank" rel="noopener">{{ h.title }}</a>
+        <p class="snippet">{{ h.snippet }}</p>
+        {% if h.also %}
+          <details class="also">
+            <summary>Same story on {{ h.also|length }} other {{ 'page' if h.also|length == 1 else 'pages' }}</summary>
+            <ul>
+            {% for a in h.also %}
+              <li><a href="{{ a.url }}" target="_blank" rel="noopener">{{ a.title }}</a>
+                <span>{{ sources.get(a.source, a.source) }} · {{ a.date|nice_date }}</span></li>
+            {% endfor %}
+            </ul>
+            <a class="story-link" href="{{ url_for('story', cluster_id=h.cluster_id) }}">See the whole story →</a>
+          </details>
+        {% endif %}
+      </div>
+      <a class="result-thumb" href="{{ h.url }}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">{{ thumb(h, 'small') }}</a>
+    </li>
+  {% endfor %}
+  </ol>
+
+  {% if params.page > 1 or has_next %}
+  <nav class="pages">
+    {% if params.page > 1 %}<a href="{{ url_for('search', **(params | dict_update(page=params.page - 1))) }}">← Previous</a>{% else %}<span></span>{% endif %}
+    {% if has_next %}<a href="{{ url_for('search', **(params | dict_update(page=params.page + 1))) }}">Next →</a>{% endif %}
+  </nav>
+  {% endif %}
+{% endif %}
+{% endblock %}

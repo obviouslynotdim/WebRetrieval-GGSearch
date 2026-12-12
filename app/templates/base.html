@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}GGSearch{% endblock %}</title>
+  <meta name="description" content="Search esports news for MLBB, Dota 2 and Valorant">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23ea580c'/><text x='16' y='22' font-size='15' font-family='Arial' font-weight='900' fill='white' text-anchor='middle'>GG</text></svg>">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<nav class="nav">
+  <div class="nav-inner">
+    <a class="brand" href="{{ url_for('home') }}"><span class="mark">GG</span>Search</a>
+    {% block navsearch %}
+    <form class="nav-search" method="get" action="{{ url_for('search') }}">
+      <input type="search" name="q" value="{{ params.q if params is defined else '' }}" placeholder="Search esports news" aria-label="Search">
+    </form>
+    {% endblock %}
+    <div class="nav-links">
+      {% for key, name in games.items() %}
+        <a href="{{ url_for('game_page', game=key) }}" class="{{ 'on' if active == key }}"><i class="dot g-{{ key }}"></i>{{ name }}</a>
+      {% endfor %}
+      <a href="{{ url_for('about') }}" class="{{ 'on' if active == 'about' }}">How it works</a>
+    </div>
+  </div>
+</nav>
+
+<main class="{% block mainclass %}page{% endblock %}">
+{% block content %}{% endblock %}
+</main>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <div>
+      <a class="brand small" href="{{ url_for('home') }}"><span class="mark">GG</span>Search</a>
+      <p>Esports news search for Southeast Asia. Team 4, Information Web Retrieval Analytics, CADT.</p>
+    </div>
+    <div class="footer-links">
+      <a href="{{ url_for('about') }}">How it works</a>
+      <a href="{{ url_for('judge.overview') }}">Judging</a>
+      <a href="{{ url_for('api_search', q='rrq roster change') }}">JSON API</a>
+    </div>
+    <p class="fine">Articles from ONE Esports, Tiebreaker Times, GosuGamers and VLR.gg, linked to the original.
+      Not live: covers what we crawled, {{ stats.first }} to {{ stats.last }}.</p>
+  </div>
+</footer>
+</body>
+</html>

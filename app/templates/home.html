@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% from "macros.html" import news_card, search_form with context %}
+{% block navsearch %}{% endblock %}
+{% block mainclass %}home{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <h1>Esports news, <span>found fast.</span></h1>
+  <p class="lead">Search {{ "{:,}".format(stats.articles) }} articles about MLBB, Dota 2 and Valorant from four sites.
+    It knows team nicknames, what "latest" means, and when five sites wrote the same story.</p>
+  {{ search_form({'q': '', 'game': '', 'since': '', 'until': '', 'guides': '', 'mode': 'full'}, big=True) }}
+  <p class="try">
+    {% for ex in examples %}<a href="{{ url_for('search', q=ex) }}">{{ ex }}</a>{% endfor %}
+  </p>
+</section>
+
+<section class="section">
+  <div class="section-head">
+    <h2>Latest news</h2>
+    <span class="muted">Newest from each game</span>
+  </div>
+  <div class="grid lead-grid">
+    {% for a in lead %}{{ news_card(a, big=True) }}{% endfor %}
+  </div>
+  <div class="grid">
+    {% for a in top %}{{ news_card(a) }}{% endfor %}
+  </div>
+</section>
+
+{% if stories %}
+<section class="section">
+  <div class="section-head">
+    <h2>Covered by several sites</h2>
+    <span class="muted">{{ stats.stories }} stories more than one site reported</span>
+  </div>
+  <div class="grid">
+    {% for a in stories %}{{ news_card(a) }}{% endfor %}
+  </div>
+</section>
+{% endif %}
+
+{% for key, items in rows.items() %}
+<section class="section">
+  <div class="section-head">
+    <h2><i class="dot g-{{ key }}"></i>{{ games[key] }}</h2>
+    <a class="see-all" href="{{ url_for('game_page', game=key) }}">All {{ "{:,}".format(stats.by_game[key]) }} articles →</a>
+  </div>
+  <div class="grid">
+    {% for a in items %}{{ news_card(a) }}{% endfor %}
+  </div>
+</section>
+{% endfor %}
+
+<section class="section features">
+  <div class="section-head">
+    <h2>Smarter than plain search</h2>
+    <a class="see-all" href="{{ url_for('about') }}">How it works →</a>
+  </div>
+  <div class="feature-grid">
+    {% for h in highlights %}
+    <article class="feature">
+      <span class="icon">{{ h.icon }}</span>
+      <h3>{{ h.title }}</h3>
+      <p>{{ h.text }}</p>
+      <div class="feature-links">
+        <a class="run" href="{{ url_for('search', q=h.query) }}">Try “{{ h.query }}”</a>
+        {% if h.compare %}<a class="compare" href="{{ url_for('search', q=h.query, mode='bm25') }}">vs plain BM25</a>{% endif %}
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

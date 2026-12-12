@@ -1,22 +1,14 @@
-<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Judging - GGSearch</title>
-  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-</head>
-<body>
-<header class="top">
-  <a class="logo" href="{{ url_for('home') }}">GG<span>Search</span></a>
+{% extends "base.html" %}
+{% block title %}Judging - GGSearch{% endblock %}
+
+{% block content %}
+<div class="judging">
   <nav class="crumbs">
     <a href="{{ url_for('judge.overview') }}">Judging</a>
     {% if view == 'judge' %} / {{ name }}{% endif %}
     {% if view == 'question' %} / <a href="{{ url_for('judge.judge_page', name=q.judge) }}">{{ q.judge }}</a> / {{ q.qid }}{% endif %}
   </nav>
-</header>
 
-<main class="judging">
 {% if view == 'missing' %}
   <p>No judging sheet yet. Run <code>python eval/pool.py</code> first, then reload.</p>
 
@@ -56,7 +48,7 @@
     <ol class="to-judge">
     {% for r in rows %}
       <li>
-        <div class="source">{{ r.source }} · {{ r.date }}</div>
+        <div class="meta">{{ r.source }} · {{ r.date }}</div>
         <a class="title" href="{{ r.url }}" target="_blank" rel="noopener">{{ r.title }}</a>
         <p class="preview">{{ r.preview }}{% if r.preview|length >= 600 %}…{% endif %}</p>
         <div class="grades">
@@ -74,6 +66,5 @@
     </div>
   </form>
 {% endif %}
-</main>
-</body>
-</html>
+</div>
+{% endblock %}
