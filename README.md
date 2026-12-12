@@ -72,6 +72,22 @@ urls and articles under 50 words, and writes `data/processed/articles.jsonl`.
 Each article also gets `kind`: `guide` or `news`, a rough guess from the title. ONE Esports
 has a lot of hero guides and skin posts that aren't really esports news.
 
+## Grouping duplicate stories
+
+```bash
+python -m ggsearch.dedup    # run after ggsearch.clean
+```
+
+Adds three fields to every article in `data/processed/articles.jsonl`:
+
+- `dup_id`: near-identical text, found with MinHash on word 5-shingles (similarity >= 0.5)
+- `cluster_id`: same story, including reworded versions from other sites: same game,
+  published within 2 days, sharing at least 25% of key words in the title and opening
+- `is_rep`: true for the earliest article in its story; results can show that one and fold the rest
+
+Finding so far: copied text barely exists in our sources (about 1% of articles share a story),
+so MinHash alone would miss almost every cross-site story. See `notebooks/02_duplicates_analysis.ipynb`.
+
 ## Team
 
 | Member | Main job |
