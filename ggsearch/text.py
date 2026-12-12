@@ -1,14 +1,17 @@
 """Tokenizer shared by the indexer and the query side.
 
 Kept deliberately simple: lowercase, strip accents, split on anything
-that isn't a letter or digit, drop stopwords. No stemming, because it
-mangles team and player names ("Falcons" -> "falcon", "Execration" ->
-"execr") and we care more about those than about plurals.
+that isn't a letter or digit (version numbers like 7.39 stay whole), drop
+stopwords. No stemming, because it mangles team and player names
+("Falcons" -> "falcon", "Execration" -> "execr") and we care more about
+those than about plurals.
 """
 import re
 import unicodedata
 
-TOKEN = re.compile(r"[a-z0-9]+")
+# version numbers like 7.39 stay one token; otherwise "7" and "39" match every patch.
+# a trailing letter ("7.39e") is split off and dropped, so 7.39e still matches 7.39
+TOKEN = re.compile(r"\d+(?:\.\d+)+|[a-z0-9]+")
 
 # small list on purpose: words like "won", "vs", "final" carry meaning here
 STOPWORDS = frozenset("""

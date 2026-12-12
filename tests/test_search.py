@@ -11,6 +11,8 @@ def test_tokenize():
     assert tokenize("Ngô “crazyguy” Công Anh") == ["ngo", "crazyguy", "cong", "anh"]
     assert tokenize("Dota 2 TI12 vs. AP.Bren") == ["dota", "2", "ti12", "vs", "ap", "bren"]
     assert tokenize("the of and") == []
+    assert tokenize("Dota 2 patch 7.39e notes, version 7.39") == ["dota", "2", "patch", "7.39", "notes", "version", "7.39"]
+    assert tokenize("Arcane 2.0 bundle, US$8,489,501") == ["arcane", "2.0", "bundle", "us", "8", "489", "501"]
 
 
 def article(n, title, text, game="mlbb", date="2024-01-01T00:00:00Z", kind="news", cluster=None):
