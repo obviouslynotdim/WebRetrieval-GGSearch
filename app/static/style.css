@@ -183,3 +183,24 @@ footer { color: var(--muted); font-size: 0.75rem; padding-top: 40px; padding-bot
   border: 1px solid var(--line); background: var(--surface); color: var(--text);
 }
 .actions button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+/* home page */
+header.home { padding-top: 12vh; }
+.highlights, .about { margin-top: 44px; }
+.highlights h2, .about h2 { font-size: 1.05rem; margin: 0 0 14px; text-align: center; }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+.card {
+  display: flex; flex-direction: column; gap: 6px;
+  padding: 14px 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
+}
+.card h3 { margin: 0; font-size: 0.98rem; }
+.card p { margin: 0; font-size: 0.88rem; color: var(--muted); flex: 1; }
+.card .run { color: var(--accent); font-weight: 600; font-size: 0.9rem; text-decoration: none; }
+.card .run:hover { text-decoration: underline; }
+.card .compare { color: var(--muted); font-size: 0.8rem; }
+.aside { text-align: center; color: var(--muted); font-size: 0.85rem; margin-top: 14px; }
+.numbers { display: grid; grid-template-columns: repeat(auto-fit, minmax(105px, 1fr)); gap: 12px; text-align: center; }
+.numbers .n { display: block; font-size: 1.6rem; font-weight: 800; letter-spacing: -0.02em; }
+.numbers .l { font-size: 0.8rem; color: var(--muted); }
+.sources, .links { text-align: center; font-size: 0.85rem; color: var(--muted); }
+.links a { color: var(--link); }

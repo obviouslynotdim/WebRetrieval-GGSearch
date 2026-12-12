@@ -8,7 +8,7 @@ Needs the index: python -m ggsearch.clean && python -m ggsearch.dedup && python 
 import json
 import re
 import time
-from collections import defaultdict
+from collections import Counter, defaultdict
 from datetime import date
 
 from flask import Flask, jsonify, render_template, request
@@ -25,6 +25,32 @@ SOURCES = {"oneesports": "ONE Esports", "tiebreakertimes": "Tiebreaker Times", "
 MODES = {"full": "GGSearch", "bm25": "Plain BM25"}
 EXAMPLES = ["RRQ roster change", "who won TI11", "latest Dota 2 roster changes", "MPL PH finals MVP",
             "Paper Rex Masters", "Blacklist International M3"]
+
+# home page cards: what GGSearch does on top of plain BM25, each with a query that shows it.
+# compare=True adds a link to the same query with plain BM25
+HIGHLIGHTS = [
+    {"title": "Team nicknames",
+     "text": "RRQ is Rex Regum Qeon, TI is The International. Both names find the same articles.",
+     "query": "TI grand final", "compare": True},
+    {"title": "Knows what's recent",
+     "text": "Ask for the latest and newer articles move up. Other questions aren't affected.",
+     "query": "latest Dota 2 roster changes", "compare": True},
+    {"title": "Guesses the game",
+     "text": "Team Falcons play MLBB and Dota 2. Mention TI, MPL or VCT and the other games drop down the list.",
+     "query": "Falcons TI", "compare": True},
+    {"title": "Headlines count more",
+     "text": "Words in the title weigh more than a passing mention deep in the article.",
+     "query": "KarlTzy MVP", "compare": True},
+    {"title": "Same story, one result",
+     "text": "When several sites cover the same news, you get one result with the others folded under it.",
+     "query": "OhMyV33nus MVP"},
+    {"title": "Patch numbers",
+     "text": "Version numbers stay whole, so 7.39 doesn't match every patch ever released.",
+     "query": "Dota 2 patch 7.39"},
+    {"title": "Filters",
+     "text": "Narrow by game and date, and hide hero guides and skin posts.",
+     "query": "Team Liquid", "params": {"game": "valorant", "since": "2025-01-01", "guides": "hide"}},
+]
 
 
 def load_texts():
@@ -116,6 +142,9 @@ def create_app():
         "sources": len({d["source"] for d in index.docs}),
         "first": nice_date(str(index.date.min())),
         "last": nice_date(str(index.date.max())),
+        "by_game": Counter(d["game"] for d in index.docs),
+        "by_source": Counter(d["source"] for d in index.docs),
+        "stories": sum(1 for members in clusters.values() if len(members) > 1),
     }
 
     app.jinja_env.filters["nice_date"] = nice_date
@@ -155,10 +184,10 @@ def create_app():
         except ValueError:
             return render_template("index.html", error="Dates should look like 2025-01-31.", params=request.args,
                                    hits=[], games=GAMES, sources=SOURCES, modes=MODES, stats=stats,
-                                   examples=EXAMPLES, notes=[]), 400
+                                   examples=EXAMPLES, highlights=HIGHLIGHTS, notes=[]), 400
         return render_template("index.html", hits=hits, params=params, has_next=has_next, took=took,
                                notes=notes, games=GAMES, sources=SOURCES, modes=MODES, stats=stats,
-                               examples=EXAMPLES, error=None)
+                               examples=EXAMPLES, highlights=HIGHLIGHTS, error=None)
 
     @app.route("/api/search")
     def api_search():
