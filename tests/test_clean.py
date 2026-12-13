@@ -104,3 +104,73 @@ def test_main_photo_preferred_over_first_picture():
     assert clean_row(row)["image"] == "https://x/inline.jpg"
     assert clean_row(row, {"https://x/a": "https://x/backfilled.jpg"})["image"] == "https://x/backfilled.jpg"
     assert clean_row({**row, "image": "https://x/main.jpg"}, {"https://x/a": "https://x/b.jpg"})["image"] == "https://x/main.jpg"
+
+
+def make_row(**overrides):
+    """A valid raw row; pass keyword args to change any field."""
+    row = {
+        "url": "https://www.vlr.gg/123/some-news",
+        "source": "vlr",
+        "game": "valorant",
+        "title": "Paper Rex win Masters",
+        "date": "2026-01-01T00:00:00Z",
+        "html": "<p>Paper Rex won the final.</p>",
+        "text": None,
+    }
+    row.update(overrides)
+    return row
+
+
+def test_whitespace_only_html():
+    assert html_to_text("   \n  ") == ""
+
+
+def test_html_without_block_tags_falls_back_to_all_text():
+    assert html_to_text("just <b>some</b>   text") == "just some text"
+
+
+def test_drops_tweet_embed():
+    html = (
+        "<p>The roster is official.</p>"
+        '<blockquote class="twitter-tweet"><p>tweet text</p></blockquote>'
+    )
+    assert html_to_text(html) == "The roster is official."
+
+
+def test_parse_date_without_timezone_is_utc():
+    assert parse_date("2026-05-01T10:00:00") == "2026-05-01T10:00:00Z"
+
+
+def test_parse_date_date_only():
+    assert parse_date("2026-05-01") == "2026-05-01T00:00:00Z"
+
+
+def test_parse_date_empty_string():
+    assert parse_date("") is None
+
+
+def test_url_key_is_case_insensitive():
+    assert url_key("https://VLR.gg/News/1") == url_key("https://vlr.gg/news/1")
+
+
+def test_url_key_different_paths_differ():
+    assert url_key("https://vlr.gg/1") != url_key("https://vlr.gg/2")
+
+
+def test_clean_row_news_kind_and_html_preferred():
+    art = clean_row(make_row(text="fallback text that should be ignored"))
+    assert art["kind"] == "news"
+    assert art["text"] == "Paper Rex won the final."
+
+
+def test_clean_row_id_same_for_url_variants():
+    a = clean_row(make_row(url="https://www.vlr.gg/123/some-news/"))
+    b = clean_row(make_row(url="https://vlr.gg/123/some-news?ref=home"))
+    assert a["id"] == b["id"]
+    assert len(a["id"]) == 12
+
+
+def test_clean_row_missing_date_and_title():
+    art = clean_row(make_row(date=None, title=None))
+    assert art["date"] is None
+    assert art["title"] == ""
