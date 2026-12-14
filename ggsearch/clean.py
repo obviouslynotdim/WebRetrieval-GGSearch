@@ -157,7 +157,8 @@ def title_position(name, title):
 
 def team_logo(html, title=""):
     """Logo of the team a vlr article is about, or None. Team links carry it in their hover
-    card. The team named earliest in the title wins, else the first one in the text."""
+    card. The team named earliest in the title wins. With none in the title, it has to be the only
+    team in the article: one logo on a story about the whole league would mislead."""
     if not html or "wf-hover-card" not in html:
         return None
     root = lxml.html.fragment_fromstring(html, create_parent="div")
@@ -169,7 +170,10 @@ def team_logo(html, title=""):
         name = norm_space(link.xpath("string(.//*[contains(@class, 'text-of')])"))
         spot = title_position(name, title)
         logos.append((len(title) if spot is None else spot, "https:" + src if src.startswith("//") else src))
-    return min(logos, key=lambda x: x[0])[1] if logos else None
+    if not logos:
+        return None
+    spot, src = min(logos, key=lambda x: x[0])
+    return src if spot < len(title) or len({s for _, s in logos}) == 1 else None
 
 
 def parse_date(value):
