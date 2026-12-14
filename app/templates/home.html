@@ -82,37 +82,60 @@
 </section>
 
 <script>
-  // latest news highlights: move on one card every few seconds, back to the start after the last
+  // latest news highlights: move on one card every few seconds, round and round.
+  // The cards sit between two copies of themselves: [copy][cards][copy]. Scrolling runs on into
+  // a copy, and once it stops we hop to the same card in the middle, so there is never an end.
   (function () {
     var track = document.querySelector(".slides"), pause = document.querySelector("[data-slide=pause]"),
         dashes = document.querySelector(".dashes");
     var calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    var playing = !calm, timer;
+    var playing = !calm, timer, settle, touching = false, now = 0;
 
-    function step() { return track.children[1].offsetLeft - track.children[0].offsetLeft; }
+    var cards = Array.prototype.slice.call(track.children), n = cards.length;
+    if (n < 2) return;
+    function addCopies(before) {
+      cards.forEach(function (card) {
+        var copy = card.cloneNode(true);
+        // still clickable, but screen readers and the Tab key only meet each card once
+        copy.setAttribute("aria-hidden", "true");
+        copy.querySelectorAll("a").forEach(function (a) { a.tabIndex = -1; });
+        track.insertBefore(copy, before);
+      });
+    }
+    addCopies(cards[0]);
+    addCopies(null);
+    // have every picture ready, so none of them blinks when we hop
+    track.querySelectorAll("img").forEach(function (img) { img.loading = "eager"; img.decoding = "sync"; });
+
+    function lap() { return cards[0].offsetLeft - track.children[0].offsetLeft; }  // width of one set
+    function step() { return lap() / n; }
     function show(left) { track.scrollTo({ left: left, behavior: calm ? "auto" : "smooth" }); }
+    function hop() {
+      var left = track.scrollLeft, half = step() / 2;
+      if (left < lap() - half) track.scrollLeft = left + lap();
+      else if (left >= 2 * lap() - half) track.scrollLeft = left - lap();
+    }
     function go(dir) {
-      var end = track.scrollWidth - track.clientWidth, left = track.scrollLeft;
-      show(dir > 0 ? (left >= end - 5 ? 0 : left + step()) : (left <= 5 ? end : left - step()));
+      hop();
+      show((Math.round(track.scrollLeft / step()) + dir) * step());
     }
 
-    // one dash per stop; how many stops there are depends on how many cards fit
     function drawDashes() {
-      var stops = Math.round((track.scrollWidth - track.clientWidth) / step()) + 1;
-      if (dashes.children.length !== stops) {
-        dashes.textContent = "";
-        for (var i = 0; i < stops; i++) {
-          var dash = document.createElement("button");
-          dash.type = "button";
-          dash.setAttribute("aria-label", "Go to highlight " + (i + 1) + " of " + stops);
-          dashes.appendChild(dash);
-        }
+      for (var i = 0; i < n; i++) {
+        var dash = document.createElement("button");
+        dash.type = "button";
+        dash.setAttribute("aria-label", "Go to highlight " + (i + 1) + " of " + n);
+        dashes.appendChild(dash);
       }
-      markDash();
     }
     function markDash() {
-      var now = Math.round(track.scrollLeft / step());
+      now = Math.round(track.scrollLeft / step()) % n;
       Array.prototype.forEach.call(dashes.children, function (d, i) { d.setAttribute("aria-current", i === now); });
+    }
+    function scrolled() {
+      markDash();
+      clearTimeout(settle);
+      settle = setTimeout(function () { if (!touching) hop(); }, 150);
     }
     function tick() {
       // wait while someone is reading, or can't see it
@@ -126,18 +149,28 @@
       pause.setAttribute("aria-label", playing ? "Pause auto-scroll" : "Start auto-scroll");
     }
 
-    if (track.children.length < 2) return;
     document.querySelector("[data-slide=prev]").addEventListener("click", function () { go(-1); restart(); });
     document.querySelector("[data-slide=next]").addEventListener("click", function () { go(1); restart(); });
     pause.addEventListener("click", function () { playing = !playing; label(); restart(); });
     ["touchstart", "touchend", "wheel"].forEach(function (e) { track.addEventListener(e, restart, { passive: true }); });
+    track.addEventListener("touchstart", function () { touching = true; }, { passive: true });
+    ["touchend", "touchcancel"].forEach(function (e) {
+      track.addEventListener(e, function () { touching = false; scrolled(); }, { passive: true });
+    });
     dashes.addEventListener("click", function (e) {
       var i = Array.prototype.indexOf.call(dashes.children, e.target);
-      if (i >= 0) { show(i * step()); restart(); }
+      if (i >= 0) { hop(); show(lap() + i * step()); restart(); }
     });
-    track.addEventListener("scroll", markDash, { passive: true });
-    window.addEventListener("resize", drawDashes);
+    track.addEventListener("scroll", scrolled, { passive: true });
+    var width = track.clientWidth;
+    window.addEventListener("resize", function () {
+      if (track.clientWidth === width) return;  // phones fire this when the address bar hides
+      width = track.clientWidth;
+      track.scrollLeft = lap() + now * step();
+    });
     drawDashes();
+    track.scrollLeft = lap();
+    markDash();
     label();
     restart();
   })();
