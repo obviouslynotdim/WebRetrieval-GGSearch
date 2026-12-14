@@ -58,3 +58,13 @@ def test_robots_and_headers(client):
     r = client.get("/robots.txt")
     assert "Disallow: /search" in r.get_data(as_text=True)
     assert r.headers["X-Content-Type-Options"] == "nosniff"
+
+
+def test_home_highlights_have_pictures_and_skip_vlr(client):
+    page = client.get("/").get_data(as_text=True)
+    slider = page.split('class="slider', 1)[1].split("</section>", 1)[0]
+    highlights = slider.split('class="card news big"')[1:7]
+    assert len(highlights) == 6
+    for card in highlights:
+        assert "<img src=" in card.split("</article>")[0]
+        assert "vlr.gg" not in card.split("</article>")[0]

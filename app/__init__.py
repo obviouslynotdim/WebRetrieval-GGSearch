@@ -186,12 +186,14 @@ def create_app():
 
     def latest_mixed(n_lead=6, n=8):
         """Home page: recent stories with a picture for the sliding highlights, then the newest
-        news. Both take from each game in turn, so one busy site doesn't fill the whole section."""
+        news. Both take from each game in turn, so one busy site doesn't fill the whole section.
+        The highlights skip vlr, because its image server refuses requests from our live site."""
         def take(count, skip=(), picture=False):
             queues = {g: [] for g in GAMES}
             for i in news_by_date:
                 doc = index.docs[i]
-                if i not in skip and (doc["image"] or not picture) and len(queues[doc["game"]]) < count:
+                has_picture = doc["image"] and doc["source"] != "vlr"
+                if i not in skip and (has_picture or not picture) and len(queues[doc["game"]]) < count:
                     queues[doc["game"]].append(i)
             return mix(queues.values(), count)
 
