@@ -10,6 +10,7 @@ article per line:
 import hashlib
 import json
 import re
+import unicodedata
 from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
@@ -129,23 +130,46 @@ def first_image(html):
     return None
 
 
+# words headlines leave out of a team's name: "G2 Esports" -> "G2", "Team Liquid" -> "Liquid"
+TEAM_WORDS = re.compile(r"^Team | (Esports|eSports|Gaming|Clan|DIVISION)$")
+TEAM_SHORT = {"Natus Vincere": "NAVI", "FunPlus Phoenix": "FPX", "Paper Rex": "PRX", "KIWOOM DRX": "DRX",
+              "100 Thieves": "100T", "Ninjas in Pyjamas": "NiP", "DetonatioN FocusMe": "DFM"}
+
+
+def plain(text):
+    """Without accents: headlines write both KRÜ and KRU."""
+    return "".join(c for c in unicodedata.normalize("NFKD", text) if not unicodedata.combining(c))
+
+
+def title_position(name, title):
+    """Where a headline names this team, by full name, short name or initials. None if it doesn't."""
+    name, title = plain(name), plain(title)
+    initials = "".join(c for c in name if c.isupper()) if " " in name else ""
+    names = {name, TEAM_WORDS.sub("", name), TEAM_SHORT.get(name, "")} | ({initials} if len(initials) > 2 else set())
+    spots = []
+    for n in names - {""}:
+        # the shortest names need the same capitals, or the team BIG matches "a big win"
+        flags = re.IGNORECASE if len(n) > 3 else 0
+        if m := re.search(rf"(?<!\w){re.escape(n)}(?!\w)", title, flags):
+            spots.append(m.start())
+    return min(spots, default=None)
+
+
 def team_logo(html, title=""):
     """Logo of the team a vlr article is about, or None. Team links carry it in their hover
-    card. A team named in the title wins, else the first one mentioned."""
+    card. The team named earliest in the title wins, else the first one in the text."""
     if not html or "wf-hover-card" not in html:
         return None
     root = lxml.html.fragment_fromstring(html, create_parent="div")
-    first = None
+    logos = []
     for link in root.xpath("//*[contains(@class, 'wf-hover-card')]//a[contains(@href, '/team/')][.//img]"):
         src = link.xpath("string(.//img/@src)").strip()
         if "owcdn.net" not in src:  # teams without a logo get vlr's placeholder
             continue
-        src = "https:" + src if src.startswith("//") else src
         name = norm_space(link.xpath("string(.//*[contains(@class, 'text-of')])"))
-        if name and re.search(rf"(?<!\w){re.escape(name)}(?!\w)", title, re.IGNORECASE):
-            return src
-        first = first or src
-    return first
+        spot = title_position(name, title)
+        logos.append((len(title) if spot is None else spot, "https:" + src if src.startswith("//") else src))
+    return min(logos, key=lambda x: x[0])[1] if logos else None
 
 
 def parse_date(value):

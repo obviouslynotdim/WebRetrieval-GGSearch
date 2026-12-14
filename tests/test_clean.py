@@ -107,6 +107,9 @@ def test_team_logo():
     html = "<p>" + card("T1", "//owcdn.net/t1.png") + card("Paper Rex", "//owcdn.net/prx.png") + "</p>"
     assert team_logo(html, "Paper Rex sign a new coach") == "https://owcdn.net/prx.png"
     assert team_logo(html, "Roster news") == "https://owcdn.net/t1.png"
+    short = card("BIG", "//owcdn.net/big.png") + card("G2 Esports", "//owcdn.net/g2.png") + card("EDward Gaming", "//owcdn.net/edg.png")
+    assert team_logo(short, "New-look G2 gets a big win") == "https://owcdn.net/g2.png"
+    assert team_logo(short, "EDG beat G2") == "https://owcdn.net/edg.png"
     assert team_logo(card("New Team", "/img/vlr/tmp/vlr.png")) is None
     assert team_logo("<p>no teams</p>") is None
     assert team_logo(None) is None
