@@ -3,7 +3,7 @@
 Reads data/raw/*.jsonl, writes data/processed/articles.jsonl with one
 article per line:
 
-    id, url, source, game, kind, title, date, text, words, image, logo
+    id, url, source, game, kind, title, date, text, words, image, logo, label
 
     python -m ggsearch.clean
 """
@@ -155,25 +155,46 @@ def title_position(name, title):
     return min(spots, default=None)
 
 
-def team_logo(html, title=""):
-    """Logo of the team a vlr article is about, or None. Team links carry it in their hover
-    card. The team named earliest in the title wins. With none in the title, it has to be the only
-    team in the article: one logo on a story about the whole league would mislead."""
+def linked_teams(html):
+    """(name, logo or None) of every team a vlr article links to, from the links' hover cards."""
     if not html or "wf-hover-card" not in html:
-        return None
+        return []
     root = lxml.html.fragment_fromstring(html, create_parent="div")
-    logos = []
+    teams = []
     for link in root.xpath("//*[contains(@class, 'wf-hover-card')]//a[contains(@href, '/team/')][.//img]"):
+        name = norm_space(link.xpath("string(.//*[contains(@class, 'text-of')])"))
         src = link.xpath("string(.//img/@src)").strip()
         if "owcdn.net" not in src:  # teams without a logo get vlr's placeholder
-            continue
-        name = norm_space(link.xpath("string(.//*[contains(@class, 'text-of')])"))
-        spot = title_position(name, title)
-        logos.append((len(title) if spot is None else spot, "https:" + src if src.startswith("//") else src))
+            src = None
+        elif src.startswith("//"):
+            src = "https:" + src
+        teams.append((name, src))
+    return teams
+
+
+def team_logo(html, title=""):
+    """Logo of the team a vlr article is about, or None. The team named earliest in the title
+    wins. With none in the title, it has to be the only team in the article: one logo on a story
+    about the whole league would mislead."""
+    logos = []
+    for name, src in linked_teams(html):
+        if src:
+            spot = title_position(name, title)
+            logos.append((len(title) if spot is None else spot, src))
     if not logos:
         return None
     spot, src = min(logos, key=lambda x: x[0])
     return src if spot < len(title) or len({s for _, s in logos}) == 1 else None
+
+
+def card_label(html, title="", event=None):
+    """Words for the card of a vlr article when its picture doesn't load: the team named earliest
+    in the title, else the event ("VCT 2026: Pacific Stage 2" -> "Pacific Stage 2"), else None."""
+    spots = [(spot, name) for name, _ in linked_teams(html) if (spot := title_position(name, title)) is not None]
+    if spots:
+        return min(spots)[1]
+    event = re.sub(r"^Valorant ", "", norm_space(event or ""))
+    return re.sub(r"^(VCT|Champions Tour)\b[^:]*: ", "", event) or None
 
 
 def parse_date(value):
@@ -215,6 +236,8 @@ def clean_row(row, photos=None):
         "image": row.get("image") or (photos or {}).get(row["url"]) or first_image(row.get("html")),
         # shown when there's no photo
         "logo": team_logo(row.get("html"), title),
+        # written on the card when no picture loads
+        "label": card_label(row.get("html"), title, row.get("event")),
         # kept until main() has checked for overused pictures, then dropped
         "_inline": first_image(row.get("html")),
     }

@@ -159,7 +159,8 @@ Each row also gets the article's main photo (`image`): the WordPress featured im
 preview image, or GosuGamers' structured-data image. For rows crawled before that was added,
 `python scripts/backfill_images.py` fills `data/raw/images.json` (WordPress through a light API
 call, VLR and GosuGamers from the crawler's local cache, so no new requests to those sites).
-VLR articles without a photo show the logo of the team they're about (`logo`). Anything else
+VLR articles without a photo show the logo of the team they're about (`logo`). If VLR's
+pictures don't load, which is the case on the live site, the card shows the team or event name instead (`label`). Anything else
 without a picture gets a tile in its game's colours.
 
 Output is appended to `data/raw/<spider>.jsonl`. Delete that file (and the JOBDIR) if you

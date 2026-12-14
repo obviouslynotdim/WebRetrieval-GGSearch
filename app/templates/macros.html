@@ -1,6 +1,7 @@
 {% macro thumb(a, size='') %}
-<div class="thumb g-bg-{{ a.game }} {{ size }}">
-  <span class="thumb-label">{{ games[a.game] }}</span>
+{% set label = a.label or games[a.game] %}
+<div class="thumb g-bg-{{ a.game }} {{ size }}{% if a.label %} shade-{{ (label | shade) % 5 }} motif-{{ (label | shade) // 5 }}{% endif %}">
+  <span class="thumb-label{{ ' long' if label|length > 11 }}">{{ label }}</span>
   {% if a.image %}<img src="{{ a.image }}" alt="" loading="lazy" decoding="async" onerror="this.remove()">
   {% elif a.logo %}<img class="logo" src="{{ a.logo }}" alt="" loading="lazy" decoding="async" onerror="this.remove()">{% endif %}
 </div>

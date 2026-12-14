@@ -1,4 +1,4 @@
-from ggsearch.clean import clean_row, first_image, html_to_text, parse_date, team_logo, url_key
+from ggsearch.clean import card_label, clean_row, first_image, html_to_text, parse_date, team_logo, url_key
 
 
 def test_paragraphs_one_per_line():
@@ -114,6 +114,19 @@ def test_team_logo():
     assert team_logo(card("New Team", "/img/vlr/tmp/vlr.png")) is None
     assert team_logo("<p>no teams</p>") is None
     assert team_logo(None) is None
+
+
+def test_card_label():
+    def card(name, src):
+        return f'<span class="wf-hover-card"><a href="/team/1/x"><img src="{src}"><span class="text-of">{name}</span></a></span>'
+
+    html = card("G2 Esports", "//owcdn.net/g2.png") + card("New Team", "/img/vlr/tmp/vlr.png")
+    assert card_label(html, "New-look G2 beat New Team") == "G2 Esports"
+    assert card_label(html, "New Team sign a coach") == "New Team"  # no logo needed
+    # no team in the headline: the event, not whichever team the text happens to link to
+    assert card_label(html, "Playoff draw revealed", "VCT 2026: Pacific Stage 2") == "Pacific Stage 2"
+    assert card_label(None, "Draw revealed", "Valorant Masters London 2026") == "Masters London 2026"
+    assert card_label(None, "Draw revealed") is None
 
 
 def test_main_photo_preferred_over_first_picture():

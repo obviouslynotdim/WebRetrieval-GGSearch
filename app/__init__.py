@@ -16,6 +16,7 @@ Needs the index: python -m ggsearch.clean && python -m ggsearch.dedup && python 
 import json
 import re
 import time
+import zlib
 from collections import Counter, defaultdict
 from datetime import date
 from itertools import islice, zip_longest
@@ -135,6 +136,11 @@ def page_window(page, pages, around=2):
     return out
 
 
+def shade(label):
+    """A fixed number from 0 to 14 for a card label, so a team's cards always look the same."""
+    return zlib.crc32(label.encode()) % 15
+
+
 def mix(queues, count):
     """First `count` items, taking one from each queue in turn and skipping empty queues."""
     turns = (i for turn in zip_longest(*queues) for i in turn if i is not None)
@@ -222,6 +228,7 @@ def create_app():
 
     app.jinja_env.filters["nice_date"] = nice_date
     app.jinja_env.globals["page_window"] = page_window
+    app.jinja_env.filters["shade"] = shade
     # for page links: same search, different page, without empty params in the url
     app.jinja_env.filters["dict_update"] = lambda d, **kw: {
         k: v for k, v in {**d, **kw}.items() if v not in ("", None) and not (k == "mode" and v == "full")}
