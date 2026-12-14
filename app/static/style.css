@@ -377,7 +377,9 @@ main > .crumbs + .search-top { padding-top: 12px; }
   .nav-links a { padding: 11px 12px; font-size: 1rem; }
   .prefs { position: static; } /* line the panel up with the bar, so they fit narrow phones */
   .prefs-panel { right: 16px; top: calc(100% + 4px); max-width: calc(100vw - 32px); }
-  .modes button, .swatch { min-height: 44px; }
+  .modes button { min-height: 44px; }
+  .swatch { position: relative; }
+  .swatch::after { content: ""; position: absolute; inset: -6px -4px; } /* easier to tap, same size to look at */
 }
 
 /* small screens */
