@@ -29,3 +29,6 @@ data/index/
 # Vercel deploy folder (scripts/build_vercel.py)
 build/
 .vercel/
+
+# personal notes
+docs/ir-features.md
