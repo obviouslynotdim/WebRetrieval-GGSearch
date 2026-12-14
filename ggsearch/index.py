@@ -28,7 +28,7 @@ ARTICLES = ROOT / "data" / "processed" / "articles.jsonl"
 INDEX_PATH = ROOT / "data" / "index" / "bm25.pkl"
 
 FIELDS = ("title", "all", "title+alias", "all+alias")
-META = ("id", "url", "title", "source", "game", "kind", "date", "cluster_id", "is_rep", "image")
+META = ("id", "url", "title", "source", "game", "kind", "date", "cluster_id", "is_rep", "image", "logo")
 
 
 def open_data(path):

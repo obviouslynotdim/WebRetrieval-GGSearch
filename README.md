@@ -159,6 +159,7 @@ Each row also gets the article's main photo (`image`): the WordPress featured im
 preview image, or GosuGamers' structured-data image. For rows crawled before that was added,
 `python scripts/backfill_images.py` fills `data/raw/images.json` (WordPress through a light API
 call, VLR and GosuGamers from the crawler's local cache, so no new requests to those sites).
+VLR articles without a photo show the logo of the team they're about (`logo`).
 
 Output is appended to `data/raw/<spider>.jsonl`. Delete that file (and the JOBDIR) if you
 want a fresh crawl. Don't pass `-o` as well, it adds a second writer to the same file.

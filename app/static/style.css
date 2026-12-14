@@ -245,6 +245,9 @@ main.page, main.home { max-width: var(--wide); margin: 0 auto; padding: 0 16px 4
 }
 .thumb-label { font-weight: 900; font-size: 1.4rem; letter-spacing: -.02em; color: color-mix(in srgb, var(--g) 70%, var(--text)); opacity: .8; }
 .thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+/* no photo: the team's logo on the game's colours. if it fails to load the label comes back */
+.thumb:has(.logo) .thumb-label { visibility: hidden; }
+.thumb img.logo { inset: 14%; width: 72%; height: 72%; object-fit: contain; filter: drop-shadow(0 2px 8px rgba(0, 0, 0, .35)); }
 .thumb.small { aspect-ratio: 4 / 3; border-radius: 10px; }
 .thumb.small .thumb-label { font-size: .9rem; }
 

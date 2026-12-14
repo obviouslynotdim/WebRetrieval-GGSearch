@@ -1,4 +1,4 @@
-from ggsearch.clean import clean_row, first_image, html_to_text, parse_date, url_key
+from ggsearch.clean import clean_row, first_image, html_to_text, parse_date, team_logo, url_key
 
 
 def test_paragraphs_one_per_line():
@@ -95,7 +95,21 @@ def test_first_image():
     assert first_image("<p>no pictures</p>") is None
     banner = '<a href="https://t.me/GosuGamersDota2"><img src="https://s/banner.png"></a><img src="https://s/photo.jpg">'
     assert first_image(banner) == "https://s/photo.jpg"
+    tweet = '<img src="https://pbs.twimg.com/profile_images/1/a_normal.jpg">'
+    assert first_image(tweet) is None  # the tweet author's face, not a photo
     assert first_image(None) is None
+
+
+def test_team_logo():
+    def card(name, src):
+        return (f'<a href="/team/1/x">{name}</a><span class="wf-hover-card"><a href="/team/1/x"><img src="{src}">'
+                f'<span class="text-of">{name}</span></a></span>')
+    html = "<p>" + card("T1", "//owcdn.net/t1.png") + card("Paper Rex", "//owcdn.net/prx.png") + "</p>"
+    assert team_logo(html, "Paper Rex sign a new coach") == "https://owcdn.net/prx.png"
+    assert team_logo(html, "Roster news") == "https://owcdn.net/t1.png"
+    assert team_logo(card("New Team", "/img/vlr/tmp/vlr.png")) is None
+    assert team_logo("<p>no teams</p>") is None
+    assert team_logo(None) is None
 
 
 def test_main_photo_preferred_over_first_picture():

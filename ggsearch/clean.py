@@ -3,7 +3,7 @@
 Reads data/raw/*.jsonl, writes data/processed/articles.jsonl with one
 article per line:
 
-    id, url, source, game, kind, title, date, text, words, image
+    id, url, source, game, kind, title, date, text, words, image, logo
 
     python -m ggsearch.clean
 """
@@ -115,6 +115,8 @@ def first_image(html):
         src = (img.get("src") or img.get("data-src") or "").strip()
         if not src or src.startswith("data:") or src.endswith(".svg") or "flag" in src:
             continue
+        if "twimg.com/profile_images" in src:  # who wrote an embedded tweet
+            continue
         link = next((a for a in img.iterancestors("a")), None)
         if link is not None and PROMO_LINK.search(link.get("href", "")):
             continue
@@ -125,6 +127,25 @@ def first_image(html):
         # gosugamers serves tiny previews with ?w=100; drop it for the full picture
         return re.sub(r"\?w=\d+$", "", src)
     return None
+
+
+def team_logo(html, title=""):
+    """Logo of the team a vlr article is about, or None. Team links carry it in their hover
+    card. A team named in the title wins, else the first one mentioned."""
+    if not html or "wf-hover-card" not in html:
+        return None
+    root = lxml.html.fragment_fromstring(html, create_parent="div")
+    first = None
+    for link in root.xpath("//*[contains(@class, 'wf-hover-card')]//a[contains(@href, '/team/')][.//img]"):
+        src = link.xpath("string(.//img/@src)").strip()
+        if "owcdn.net" not in src:  # teams without a logo get vlr's placeholder
+            continue
+        src = "https:" + src if src.startswith("//") else src
+        name = norm_space(link.xpath("string(.//*[contains(@class, 'text-of')])"))
+        if name and re.search(rf"(?<!\w){re.escape(name)}(?!\w)", title, re.IGNORECASE):
+            return src
+        first = first or src
+    return first
 
 
 def parse_date(value):
@@ -164,6 +185,8 @@ def clean_row(row, photos=None):
         "words": len(text.split()),
         # the article's main photo if we have it, else the first picture in the text
         "image": row.get("image") or (photos or {}).get(row["url"]) or first_image(row.get("html")),
+        # shown when there's no photo
+        "logo": team_logo(row.get("html"), title),
         # kept until main() has checked for overused pictures, then dropped
         "_inline": first_image(row.get("html")),
     }
@@ -199,14 +222,19 @@ def main():
         else:
             kept.append(art)
 
-    # a picture on many articles is a banner or event logo: use the article's own
-    # first picture instead if that one is unique enough, else none
+    # a picture on many articles is a banner or event logo: use the article's own first
+    # picture instead if that one is unique enough, else a team logo, else keep the shared one
     reuse = Counter(a["image"] for a in kept if a["image"])
     reuse.update(a["_inline"] for a in kept if a["_inline"] and a["_inline"] != a["image"])
     for art in kept:
         inline = art.pop("_inline")
         if art["image"] and reuse[art["image"]] > MAX_IMAGE_REUSE:
-            art["image"] = inline if inline and reuse[inline] <= MAX_IMAGE_REUSE else None
+            if inline and reuse[inline] <= MAX_IMAGE_REUSE:
+                art["image"] = inline
+            elif art["logo"]:
+                art["image"] = None
+        if art["image"]:
+            art["logo"] = None
 
     OUT.parent.mkdir(parents=True, exist_ok=True)
     with open(OUT, "w", encoding="utf8") as f:
@@ -219,6 +247,7 @@ def main():
     by_source = Counter((a["source"], a["game"]) for a in kept)
     for (source, game), n in sorted(by_source.items()):
         print(f"  {source:<16} {game:<9} {n}")
+    print(f"  no photo: {sum(not a['image'] for a in kept)} ({sum(bool(a['logo']) for a in kept)} show a team logo)")
     print(f"  no date: {sum(a['date'] is None for a in kept)}")
     print(f"  marked as guides: {sum(a['kind'] == 'guide' for a in kept)}")
 
