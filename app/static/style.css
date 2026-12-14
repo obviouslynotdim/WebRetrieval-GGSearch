@@ -342,9 +342,6 @@ mark { background: var(--mark); color: inherit; padding: 0 1px; border-radius: 2
 .sources-table { width: 100%; max-width: 720px; border-collapse: collapse; font-size: .92rem; margin: 8px 0; }
 .sources-table th, .sources-table td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); }
 .sources-table th { color: var(--muted); font-weight: 600; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; }
-.team { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; }
-.team li { padding: 14px; background: var(--raised); border: 1px solid var(--line); border-radius: var(--radius); display: flex; flex-direction: column; }
-.team span { color: var(--muted); font-size: .88rem; }
 
 /* footer */
 .footer { border-top: 1px solid var(--line); margin-top: 30px; background: var(--surface); }
