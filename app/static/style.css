@@ -86,7 +86,7 @@ code { background: var(--surface); border: 1px solid var(--line); border-radius:
 }
 .nav-inner {
   max-width: var(--wide); margin: 0 auto; padding: 10px 16px;
-  display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+  display: flex; align-items: center; gap: 16px;
 }
 .brand { font-weight: 800; font-size: 1.2rem; letter-spacing: -.02em; color: var(--text); text-decoration: none; display: inline-flex; align-items: center; gap: 2px; }
 .brand .mark { background: var(--accent-fill); color: var(--accent-ink); border-radius: 7px; padding: 1px 6px; margin-right: 4px; font-size: .95rem; }
@@ -97,14 +97,15 @@ code { background: var(--surface); border: 1px solid var(--line); border-radius:
   background: var(--surface); border: 1px solid var(--line); border-radius: 999px;
 }
 .nav-search input:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
-.nav-links { display: flex; gap: 4px; margin-left: auto; flex-wrap: wrap; }
+.nav-links { display: flex; gap: 4px; margin-left: auto; }
 .nav-links a {
   color: var(--text); text-decoration: none; font-size: .9rem; font-weight: 500;
-  padding: 6px 10px; border-radius: 8px;
+  padding: 6px 10px; border-radius: 8px; white-space: nowrap;
 }
 .nav-links a:hover { background: var(--surface); }
 .nav-links a.on { background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); }
-.palette { position: relative; flex: none; }
+.nav-tools { display: flex; gap: 8px; flex: none; }
+.palette { position: relative; }
 .palette summary { list-style: none; }
 .palette summary::-webkit-details-marker { display: none; }
 .swatches {
@@ -120,12 +121,14 @@ code { background: var(--surface); border: 1px solid var(--line); border-radius:
 .swatch i { width: 26px; height: 26px; border-radius: 50%; display: block; box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .15); }
 .swatch:hover { border-color: var(--line); color: var(--text); }
 .swatch[aria-pressed="true"] { border-color: var(--accent); color: var(--text); }
-.theme-toggle {
+.icon-btn {
   width: 36px; height: 36px; display: grid; place-items: center; flex: none; cursor: pointer;
   color: var(--text); background: var(--surface); border: 1px solid var(--line); border-radius: 10px;
 }
-.theme-toggle:hover { border-color: var(--accent); color: var(--accent); }
-.theme-toggle svg { width: 18px; height: 18px; }
+.icon-btn:hover { border-color: var(--accent); color: var(--accent); }
+.icon-btn svg { width: 18px; height: 18px; }
+.menu-btn, .menu-btn .cross, .menu-btn[aria-expanded="true"] .bars { display: none; }
+.menu-btn[aria-expanded="true"] .cross { display: inline; }
 .theme-toggle .sun { display: none; }
 :root[data-theme="light"] .theme-toggle .sun { display: block; }
 :root[data-theme="light"] .theme-toggle .moon { display: none; }
@@ -354,15 +357,31 @@ main > .crumbs { padding-top: 18px; }
 main > .crumbs + .page-head { padding-top: 14px; }
 main > .crumbs + .search-top { padding-top: 12px; }
 
+/* tablets and phones: the nav links move into a panel under the bar */
+@media (max-width: 900px) {
+  .menu-btn { display: grid; }
+  .icon-btn { width: 44px; height: 44px; }
+  .nav-tools { margin-left: auto; }
+  .nav-search { max-width: none; }
+  .nav-search input { font-size: 1rem; } /* under 16px, iOS zooms the page on focus */
+  .nav-links {
+    display: none; position: absolute; left: 0; right: 0; top: 100%; padding: 8px 16px 14px;
+    max-height: calc(100dvh - 112px); overflow-y: auto; /* sideways phones are too short for the whole list */
+    background: var(--bg); border-bottom: 1px solid var(--line); box-shadow: 0 10px 30px rgba(0, 0, 0, .25);
+  }
+  .nav-links.open { display: grid; }
+  .nav-links a { padding: 11px 12px; font-size: 1rem; }
+  .palette { position: static; } /* line the swatches up with the bar, so they fit narrow phones */
+  .swatches { right: 16px; top: calc(100% + 4px); }
+}
+
 /* small screens */
 @media (max-width: 640px) {
   .slider { --card: 100cqw; }
   .slide-btn[data-slide="prev"] { left: 8px; }
   .slide-btn[data-slide="next"] { right: 8px; }
-  .nav-inner { gap: 8px 12px; }
+  .nav-inner { flex-wrap: wrap; gap: 8px 12px; padding-block: 8px; }
   .nav-search { order: 3; max-width: none; flex-basis: 100%; }
-  .nav-links { margin-left: 0; }
-  .nav-links a { padding: 5px 7px; font-size: .85rem; }
   .hero { padding-top: 34px; }
   .result { grid-template-columns: 1fr 92px; gap: 12px; }
   .story-item { grid-template-columns: 96px 1fr; }
