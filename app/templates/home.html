@@ -8,7 +8,7 @@
 <section class="hero">
   <h1>Esports news, <span>found fast.</span></h1>
   <p class="lead">Search {{ "{:,}".format(stats.articles) }} articles about MLBB, Dota 2 and Valorant from four sites.
-    It knows team nicknames, what "latest" means, and when five sites wrote the same story.</p>
+    It knows team nicknames, what "latest" means, and when several sites cover one story.</p>
   {{ search_form({'q': '', 'game': '', 'since': '', 'until': '', 'guides': '', 'mode': 'full'}, big=True) }}
   <p class="try">
     {% for ex in examples %}<a href="{{ url_for('search', q=ex) }}">{{ ex }}</a>{% endfor %}

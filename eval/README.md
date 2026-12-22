@@ -16,6 +16,20 @@ in `ggsearch/search.py` (`bm25`, `alias`, `title`, `fresh`, `fresh_always`, `gam
 If the ranker or the data changes, run `pool.py` again. It keeps every grade already filled in
 and only adds rows that are new, so you only judge those.
 
+## Faster: grade only the `recent` and `alias` questions
+
+18 of the 40 questions, 439 articles, split so everyone has 87 or 88 (see `ASSIGNED` in `grade.py`;
+the `judge` column in `judgments.csv` is the old 40-question split, ignore it here).
+
+1. `python eval/grade.py`, open http://127.0.0.1:5050 and pick your name. It needs `judgments.csv` and `data/processed/`.
+   Grades are saved on every click to `eval/grades/<name>.csv`.
+   Everyone must grade from the same `judgments.csv`: share the file, or have one laptop run
+   `python eval/grade.py --host 0.0.0.0` and the others open `http://<its IP>:5050` on the same Wi-Fi.
+2. Put all five files in `eval/grades/` on one laptop and run `python eval/merge_grades.py`.
+3. When it says everything is graded, run `python eval/evaluate.py`.
+
+Scores then cover these 18 questions, not all 40. Say so when you present them.
+
 ## Judging rules
 
 Open the link and read enough of the article to decide. Judge the article, not the headline.
