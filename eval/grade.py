@@ -191,7 +191,7 @@ PAGE = "<!doctype html><html lang='en'><title>{{ name }}: {{ n }} of {{ total }}
 
 DONE = "<!doctype html><html lang='en'><title>Done</title>" + STYLE + """
 <main><h1>All {{ total }} graded. Thanks, {{ name }}!</h1>
-<p>Saved in <code>eval/grades/{{ name }}.csv</code>.
+<p>Saved in <code>eval/{{ folder }}/{{ name }}.csv</code>.
 <a href="{{ url_for('article', name=name, n=1) }}">Check my grades</a> · <a href="{{ url_for('home') }}">Back</a></p>
 </main></html>"""
 
@@ -219,7 +219,7 @@ def create_app(work):
             abort(404)
         left = todo(name)
         if not left:
-            return render_template_string(DONE, name=name, total=len(work[name]))
+            return render_template_string(DONE, name=name, total=len(work[name]), folder=GRADES.name)
         return redirect(url_for("article", name=name, n=left[0]))
 
     @app.route("/<name>/<int:n>", methods=["GET", "POST"])

@@ -42,6 +42,21 @@
 </section>
 
 <section class="section">
+  <h2>Does it work better?</h2>
+  <p class="muted">We ran 40 test searches and scored the top 10 results of each version. Higher is better, and 1 is the best possible score.</p>
+  <table class="sources-table results-table">
+    <thead><tr><th scope="col">Version</th><th scope="col">P@10</th><th scope="col">nDCG@10</th><th scope="col">MRR</th></tr></thead>
+    <tbody>
+      <tr><td>Plain BM25</td><td>0.678</td><td>0.615</td><td>0.812</td></tr>
+      <tr class="best"><td>GGSearch</td><td>0.810</td><td>0.787</td><td>0.933</td></tr>
+    </tbody>
+  </table>
+  <p class="muted">P@10 is the share of the top 10 that is useful, nDCG@10 also rewards putting the best articles first, and MRR
+    is about how high the first useful one appears. By nDCG@10, GGSearch did better on 29 searches, worse on 7 and the same on 4.
+    The biggest gains were on searches for the latest news.</p>
+</section>
+
+<section class="section">
   <h2>The data</h2>
   <div class="numbers">
     <div><span class="n">{{ "{:,}".format(stats.articles) }}</span><span class="l">articles</span></div>
