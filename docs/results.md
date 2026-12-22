@@ -1,7 +1,10 @@
 # GGSearch results
 
-Fill this in after judging. Numbers come from `python eval/evaluate.py`,
-`python eval/story_check.py` and `notebooks/03_evaluation_results.ipynb`.
+**The grades were made by an AI (Claude), not by the team, and we haven't checked them yet.** 470 of the
+909 were graded from the title, the opening and the best-matching passage, not the full article.
+
+Grades: `eval/claude_grades_all.csv`. Scores per question: `eval/claude_results_all.csv`, calculated with
+the functions in `eval/evaluate.py`. The team's own grades go in `eval/judgments.csv`, kept separate.
 
 ## Data
 
@@ -21,13 +24,19 @@ Articles from 20 Feb 2019 to 12 Dec 2026. 871 are marked as guides (hero builds,
 
 | Run | P@10 | nDCG@10 | MRR | nDCG vs BM25 | better / worse | paired t-test p | Wilcoxon p |
 |---|---|---|---|---|---|---|---|
-| `bm25` (baseline) | | | | | | | |
-| `alias` | | | | | | | |
-| `title` | | | | | | | |
-| `fresh` (recent queries only) | | | | | | | |
-| `fresh_always` | | | | | | | |
-| `game` (aliases + game hint) | | | | | | | |
-| `full` | | | | | | | |
+| `bm25` (baseline) | 0.678 | 0.615 | 0.812 | | | | |
+| `alias` | 0.688 | 0.645 | 0.848 | +0.030 | 22 / 10 | 0.012 | 0.013 |
+| `title` | 0.665 | 0.660 | 0.821 | +0.045 | 21 / 14 | 0.045 | 0.108 |
+| `fresh` (recent queries only) | 0.745 | 0.679 | 0.847 | +0.065 | 4 / 1 | 0.055 | 0.080 |
+| `fresh_always` | 0.545 | 0.512 | 0.640 | -0.103 | 8 / 30 | 0.119 | 0.028 |
+| `game` (aliases + game hint) | 0.705 | 0.657 | 0.848 | +0.042 | 24 / 9 | 0.008 | 0.002 |
+| `full` | **0.810** | **0.787** | **0.933** | +0.172 | 29 / 7 | <0.001 | <0.001 |
+
+`full` is better than plain BM25 on 29 questions, worse on 7 and the same on 4. Most of the gain comes from
+the 18 questions tagged `alias` or `recent` (nDCG@10 0.448 to 0.763). On the other 22 it is smaller
+(0.751 to 0.806, t-test p = 0.011).
+
+Known weak spot: "MPL PH Season 15 playoffs" scores 0 with both, because the top 10 is mostly other seasons.
 
 ## Research question 1: does ranking newer articles higher help for recent events?
 
@@ -36,12 +45,23 @@ questions tagged `recent` and on the rest (`evaluate.py` prints nDCG@10 per tag)
 
 | nDCG@10 | `bm25` | `fresh` | `fresh_always` |
 |---|---|---|---|
-| 5 "latest ..." questions | | | |
-| 35 other questions | | | |
+| 5 "latest ..." questions | 0.065 | 0.582 | 0.582 |
+| 35 other questions | 0.693 | 0.693 | 0.502 |
+
+Yes, but only for searches that sound recent. Boosting newer articles on every search makes the other
+questions worse. Two cautions: there are only 5 "latest" questions, and the grading rules give newer
+articles higher grades on them, so part of that gain is expected.
 
 ## Research question 2: do team nicknames help?
 
 Compare `bm25` and `alias` on the 15 questions tagged `alias`, and overall.
+
+| nDCG@10 | `bm25` | `alias` | better / worse |
+|---|---|---|---|
+| 15 nickname questions | 0.519 | 0.582 | 11 / 1 |
+| All 40 questions | 0.615 | 0.645 | 22 / 10 |
+
+Yes, a little.
 
 ## Research question 3: how much news is the same story, and does grouping help?
 
@@ -58,6 +78,8 @@ Measured by `python -m ggsearch.dedup` on the snapshot above:
 
 ## Limits
 
+- Graded by one AI, with no check yet of how often people agree with it. `python eval/check.py` does that
+  for a sample of 50 articles from the `alias` and `recent` questions.
 - Judgments are pooled from our own 7 runs, so an article none of them found is never
   judged. That favours our runs over an outside system, not one run over another.
 - 40 questions, 5 of them "recent": enough for the overall result, small for per-tag claims.

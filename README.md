@@ -289,7 +289,7 @@ copies). `data/raw/` and `crawler/.scrapy/` aren't needed.
 
 ## Evaluation
 
-Results go in [docs/results.md](docs/results.md) once the questions are judged.
+Results are in [docs/results.md](docs/results.md). They use grades made by an AI (Claude), not by the team.
 
 40 test questions and the scripts to judge and score them are in `eval/`. Grades
 go in `eval/judgments.csv`. See [eval/README.md](eval/README.md) for the steps and judging rules.

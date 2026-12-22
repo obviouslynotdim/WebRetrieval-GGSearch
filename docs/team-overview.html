@@ -1,20 +1,25 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
+<html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>GGSearch team guide</title>
-<meta name="claude:search" content="A study guide for presenting the GGSearch esports news search engine project. Each of five presenters gets one continuous block of slides, with what to say, how that part works in the code, numbers to remember and likely questions with answers. A Script button opens the spoken script for every slide, filterable by presenter and easy to copy. It also has a pipeline diagram, a tokenizer playground, a BM25 calculator and a glossary, with a top navbar and a dark and light mode switch. Indigo and white, like the slides.">
+<meta name="claude:search" content="A study guide for presenting the GGSearch esports news search engine project. Each of five presenters gets one continuous block of slides, with what to say, how that part works in the code, numbers to remember and likely questions with answers. A Script button opens the spoken script for every slide, with a name bar to jump to each presenter and copy their part. It also has a pipeline diagram, a tokenizer playground, a BM25 calculator and a glossary, with a top navbar and a dark and light mode switch. Indigo and white, like the slides.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&amp;family=DM+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
 <script>try{const t=localStorage.getItem('gg-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 <style>
-:root{color-scheme:light dark;
---bg:light-dark(#ffffff,#0f1015);--ink:light-dark(#15161c,#eceef4);--soft:light-dark(#4a4e5f,#b9bdcc);
---line:light-dark(#e4e5ec,#2a2c36);--panel:light-dark(#f3f4f7,#1a1b23);--acc:light-dark(#4f46e5,#8b85ff);
---accbg:light-dark(#ebeafd,#24224a);--band:light-dark(#4f46e5,#1d1a4f);--nav:light-dark(rgba(255,255,255,.92),rgba(15,16,21,.92))}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* theme colours: plain variables, so older phone browsers get them too */
+:root{--bg:#ffffff;--ink:#15161c;--soft:#4a4e5f;--line:#e4e5ec;--panel:#f3f4f7;--acc:#4f46e5;--accbg:#ebeafd;--band:#4f46e5;--nav:rgba(255,255,255,.94);--warnbg:#fff3e6;--warnink:#9a4a00;--td:flex;--tl:none;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1015;--ink:#eceef4;--soft:#b9bdcc;--line:#2a2c36;--panel:#1a1b23;--acc:#8b85ff;--accbg:#24224a;--band:#1d1a4f;--nav:rgba(15,16,21,.94);--warnbg:#2c2114;--warnink:#ffb366;--td:none;--tl:flex;color-scheme:dark}}
+:root[data-theme=light]{--bg:#ffffff;--ink:#15161c;--soft:#4a4e5f;--line:#e4e5ec;--panel:#f3f4f7;--acc:#4f46e5;--accbg:#ebeafd;--band:#4f46e5;--nav:rgba(255,255,255,.94);--warnbg:#fff3e6;--warnink:#9a4a00;--td:flex;--tl:none;color-scheme:light}
+:root[data-theme=dark]{--bg:#0f1015;--ink:#eceef4;--soft:#b9bdcc;--line:#2a2c36;--panel:#1a1b23;--acc:#8b85ff;--accbg:#24224a;--band:#1d1a4f;--nav:rgba(15,16,21,.94);--warnbg:#2c2114;--warnink:#ffb366;--td:none;--tl:flex;color-scheme:dark}
+/* the switch also works when a phone viewer turns JavaScript off */
+@media(prefers-color-scheme:light){:root:has(#themeT:checked){--bg:#0f1015;--ink:#eceef4;--soft:#b9bdcc;--line:#2a2c36;--panel:#1a1b23;--acc:#8b85ff;--accbg:#24224a;--band:#1d1a4f;--nav:rgba(15,16,21,.94);--warnbg:#2c2114;--warnink:#ffb366;--td:none;--tl:flex;color-scheme:dark}}
+@media(prefers-color-scheme:dark){:root:has(#themeT:checked){--bg:#ffffff;--ink:#15161c;--soft:#4a4e5f;--line:#e4e5ec;--panel:#f3f4f7;--acc:#4f46e5;--accbg:#ebeafd;--band:#4f46e5;--nav:rgba(255,255,255,.94);--warnbg:#fff3e6;--warnink:#9a4a00;--td:flex;--tl:none;color-scheme:light}}
+.vh{position:absolute!important;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;opacity:0}
+#theme .to-dark{display:var(--td)}#theme .to-light{display:var(--tl)}#theme>span{align-items:center;gap:7px}
+
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 "DM Sans",system-ui,sans-serif;overflow-x:clip}
 .band{padding-block:clamp(36px,5vw,72px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
@@ -27,34 +32,55 @@ code,.mono{font-family:"DM Mono",ui-monospace,monospace;font-size:.88em}
 code{background:var(--panel);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
 .scroll{overflow-x:auto}
 html{scroll-padding-top:76px;scroll-behavior:smooth}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+@media(max-width:980px){html{scroll-padding-top:62px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
 
 /* navbar */
 nav.top{position:sticky;top:0;z-index:10;background:var(--nav);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
 nav.top .in{max-width:1240px;margin:auto;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:12px;padding:8px max(5vw,16px);min-height:60px}
-.acts{display:flex;gap:8px;justify-self:end}
+.acts{display:flex;gap:8px;justify-self:end;align-items:center}
+.acts .nbtn{height:44px}
 .brand{font-weight:700;font-size:17px;text-decoration:none;color:var(--ink);white-space:nowrap;display:flex;align-items:center;gap:8px}
 .brand i{font-style:normal;background:var(--acc);color:#fff;border-radius:7px;padding:2px 7px;font-size:13px}
 nav.top .links{display:flex;gap:2px;overflow-x:auto;justify-content:center;scrollbar-width:none;max-width:100%}
 nav.top .links::-webkit-scrollbar{display:none}
 nav.top .links a{flex:none;padding:9px 11px;border-radius:8px;text-decoration:none;color:var(--soft);font-weight:500;font-size:15px}
 nav.top .links a:hover,nav.top .links a:focus-visible,nav.top .links a.on{background:var(--accbg);color:var(--acc)}
-.nbtn{flex:none;display:flex;align-items:center;gap:7px;min-height:44px;padding:8px 13px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:500 14px "DM Sans",sans-serif;cursor:pointer}
-.nbtn:hover{border-color:var(--acc);color:var(--acc)}.nbtn svg{width:17px;height:17px;flex:none}
+.nbtn{flex:none;display:flex;text-decoration:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation;align-items:center;gap:7px;min-height:44px;padding:8px 13px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:500 14px "DM Sans",sans-serif;cursor:pointer}
+@media(hover:hover){.nbtn:hover{border-color:var(--acc);color:var(--acc)}}.nbtn svg{width:17px;height:17px;flex:none}
 #scriptBtn{background:var(--acc);border-color:var(--acc);color:#fff}#scriptBtn:hover{color:#fff;filter:brightness(1.1)}
-@media(max-width:980px){nav.top .in{grid-template-columns:minmax(0,1fr) auto;gap:6px 8px;padding-block:6px}nav.top .links{grid-column:1/-1;grid-row:2;justify-content:flex-start;margin-inline:-6px}}
-@media(max-width:430px){.nbtn span{display:none}.nbtn{padding:8px 11px}}
+@media(max-width:980px){nav.top{top:-50px;transition:top .22s ease}nav.top.show{top:0}}
+@media(max-width:980px){nav.top .in{grid-template-columns:minmax(0,1fr) auto;grid-template-rows:44px auto;gap:6px 8px;padding-block:6px;min-height:0}nav.top .links{grid-column:1/-1;grid-row:2;justify-content:flex-start;margin-inline:-6px}}
+@media(max-width:430px){.nbtn .t{display:none}.nbtn{padding:8px 11px}}
 /* script drawer */
-dialog#sc{position:fixed;inset:0;margin:auto;width:min(820px,calc(100vw - 32px));max-width:none;height:min(90vh,960px);max-height:none;padding:0;border:1px solid var(--line);border-radius:18px;background:var(--bg);color:var(--ink);box-shadow:0 24px 70px rgba(0,0,0,.35);overflow-y:auto;overscroll-behavior:contain}
-@media(max-width:600px){dialog#sc{width:100vw;height:100%;border-radius:0;border:0}}
-dialog#sc::backdrop{background:rgba(10,10,20,.45)}
-.sh{position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--line);padding:16px 22px 10px;z-index:2}
-.sh .row{display:flex;align-items:center;gap:10px}
-.sh h2{font-size:24px;margin:0;flex:1}
+.sheet{display:none;position:fixed;top:0;left:0;right:0;bottom:0;z-index:100}
+.sheet:target,.sheet.open{display:block}
+.sheet-bg{position:absolute;top:0;left:0;right:0;bottom:0;background:rgba(10,10,20,.5);display:block}
+.sheet-box{position:absolute;top:0;left:0;right:0;bottom:0;margin:auto;width:min(820px,calc(100vw - 32px));height:min(90vh,960px);border:1px solid var(--line);border-radius:18px;background:var(--bg);color:var(--ink);box-shadow:0 24px 70px rgba(0,0,0,.35);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+@media(max-width:600px){.sheet-box{width:100%;height:100%;border-radius:0;border:0}}
+body.lock,body:has(.sheet:target){overflow:hidden}
+.sh .row .nbtn{padding:8px 11px}
+@media(max-width:600px){.sh .row h2{flex:1 1 calc(100% - 70px);order:1}#scClose{order:2}.sh .fsz{order:3}#scCopy{order:4}}
+.sh{background:var(--bg);padding:16px 22px 4px}
+.sh .row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.sh h2{font-size:24px;margin:0;flex:1 1 auto}
 .sh p{font-size:15.5px;color:var(--soft);margin:4px 0 10px}
-.who-f{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
-.who-f button{flex:none;min-height:40px;padding:7px 13px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:500 14px "DM Sans",sans-serif;cursor:pointer;display:flex;align-items:center;gap:7px}
-.who-f button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.who-f{position:sticky;top:0;z-index:3;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:6px;overflow-x:auto;padding:10px 22px;scrollbar-width:none}
+.who-f::-webkit-scrollbar{display:none}
+.who-f a{flex:none;min-height:40px;padding:7px 13px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:500 14px "DM Sans",sans-serif;text-decoration:none;display:flex;align-items:center;gap:7px;-webkit-tap-highlight-color:transparent}
+.who-f a i{width:9px;height:9px;border-radius:50%;background:var(--who)}
+.who-f a.on{background:var(--who);border-color:var(--who);color:#fff}.who-f a.on i{background:#fff}
+#sc{scroll-padding-top:72px}
+.ps{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:22px 0 12px;scroll-margin-top:72px}
+.ps-wrap:first-child .ps{margin-top:4px}
+.ps h3{margin:0;flex:1 1 auto;font-size:20px;color:var(--who)}
+.ps h3 small{display:block;font-size:14px;font-weight:500;color:var(--soft);margin-top:4px}
+
+.sheet:has(:target){display:block}
+#sc.show .sh{position:sticky;top:0;z-index:4;border-bottom:1px solid var(--line);padding-bottom:10px;animation:drop .22s ease-out}
+#sc.show .sh p{display:none}
+#sc.show .who-f{top:var(--shh,0px)}
+@keyframes drop{from{transform:translateY(-100%)}}body:has(.sheet :target){overflow:hidden}
 .sb{padding:14px 22px 32px;--fs:19px}
 .sl-card{background:var(--panel);border-radius:14px;padding:18px 20px;margin-bottom:12px;border-left:5px solid var(--who,var(--acc))}
 .sl-card .hd{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-bottom:12px}
@@ -68,8 +94,16 @@ dialog#sc::backdrop{background:rgba(10,10,20,.45)}
 .sl-card .do{display:inline-block;font-size:14.5px;font-weight:700;color:var(--acc);background:var(--accbg);border-radius:7px;padding:2px 9px;margin-bottom:4px;line-height:1.4}
 .handoff{margin-top:14px;font-size:calc(var(--fs) - 2px);background:var(--accbg);color:var(--acc);border-radius:10px;padding:10px 14px;font-weight:700;line-height:1.5}
 .handoff small{display:block;font-size:13px;font-weight:500;opacity:.85}
-.fsz{display:flex;gap:4px}.fsz .nbtn{padding:8px 11px;font-weight:700}
-.sc-note{font-size:15.5px;color:var(--ink);background:light-dark(#fff3e6,#2c2114);border-radius:10px;padding:10px 14px;margin:14px 0 0;max-width:none}
+.fsz{display:flex;gap:4px}
+.fsz label,.fsz .off{display:none}.fsz .off{opacity:.35;cursor:default}
+#fs15:checked~.sb{--fs:15px}#fs15:checked~.sh .dn0{display:flex}#fs15:checked~.sh .up[for=fs17]{display:flex}
+#fs17:checked~.sb{--fs:17px}#fs17:checked~.sh .dn[for=fs15]{display:flex}#fs17:checked~.sh .up[for=fs19]{display:flex}
+#fs19:checked~.sb{--fs:19px}#fs19:checked~.sh .dn[for=fs17]{display:flex}#fs19:checked~.sh .up[for=fs21]{display:flex}
+#fs21:checked~.sb{--fs:21px}#fs21:checked~.sh .dn[for=fs19]{display:flex}#fs21:checked~.sh .up[for=fs23]{display:flex}
+#fs23:checked~.sb{--fs:23px}#fs23:checked~.sh .dn[for=fs21]{display:flex}#fs23:checked~.sh .up[for=fs25]{display:flex}
+#fs25:checked~.sb{--fs:25px}#fs25:checked~.sh .dn[for=fs23]{display:flex}#fs25:checked~.sh .up0{display:flex}
+.fsz .nbtn{padding:8px 11px;font-weight:700}
+.sc-note{font-size:15.5px;color:var(--ink);background:var(--warnbg);border-radius:10px;padding:10px 14px;margin:14px 0 0;max-width:none}
 
 /* hero */
 header.hero{background:var(--band);color:#fff}
@@ -144,26 +178,64 @@ input[type=range]{width:100%;accent-color:var(--acc);min-height:32px}
 .formula{font-family:"DM Mono",monospace;font-size:14.5px;background:var(--bg);border-radius:10px;padding:12px 14px;margin:10px 0;overflow-wrap:anywhere}
 .panel .formula{background:var(--bg)}
 section>.wrap>.two>div>.formula{background:var(--panel)}
-.warn{background:light-dark(#fff3e6,#2c2114);border-radius:12px;padding:14px 18px;margin:16px 0}
-.warn b{color:light-dark(#9a4a00,#ffb366)}
+.warn{background:var(--warnbg);border-radius:12px;padding:14px 18px;margin:16px 0}
+.warn b{color:var(--warnink)}
 dl.gl{display:grid;grid-template-columns:minmax(120px,190px) minmax(0,1fr);margin:0}
 dl.gl dt,dl.gl dd{padding:10px 0;border-bottom:1px solid var(--line);margin:0}
 dl.gl dt{font-weight:700;padding-right:14px}
 @media(max-width:560px){dl.gl{grid-template-columns:minmax(0,1fr)}dl.gl dt{border:0;padding-bottom:0}}
 footer{color:var(--soft);font-size:14px}
+
+/* easier reading: one card per slide, main point first, extra detail folded away */
+body{font-size:17px;line-height:1.65}
+.lead{font-size:19px}
+.stages{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:0 0 22px}
+@media(max-width:700px){.stages{grid-template-columns:minmax(0,1fr)}}
+.stages div{background:var(--panel);border-radius:14px;padding:18px 20px}
+.stages b{display:block;font-size:18px;color:var(--acc);margin-bottom:4px}
+.howto{background:var(--accbg);border-radius:12px;padding:14px 18px;margin-top:26px}
+.two{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:clamp(20px,3vw,40px)}
+.two.even{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:860px){.two,.two.even{grid-template-columns:minmax(0,1fr)}}
+.say{background:var(--accbg);border-radius:0 12px 12px 0;padding:14px 20px;font-size:19px;margin-bottom:26px}
+.say small{font-size:14px;font-weight:700;color:var(--acc)}
+.slide{border:1px solid var(--line);border-radius:14px;padding:20px 22px;margin-bottom:16px}
+.slide>:last-child{margin-bottom:0}
+.slide h3{display:flex;align-items:center;gap:12px;margin:0 0 12px;font-size:21px;line-height:1.25}
+.slide .n{flex:none;min-width:36px;height:32px;padding:0 9px;border-radius:9px;background:var(--band);color:#fff;font-size:15px;display:grid;place-items:center}
+.point{font-weight:700;margin-bottom:.7em}
+.slide ul,.slide ol,.panel ul,.warn ol,#anyone ul{margin:0 0 1em;padding-left:1.35em;max-width:70ch}
+.slide li,.panel li,.warn li,#anyone li{margin-bottom:.45em}
+.slide li::marker,.panel li::marker,.warn li::marker{color:var(--acc);font-weight:700}
+.slide .formula,section>.wrap>.two>div>.slide .formula{background:var(--panel)}
+.slide .nums{margin-bottom:16px}.slide .nums div{background:var(--panel)}
+.slide details,.warn details{border:0;border-top:1px solid var(--line)}
+.slide details summary,.warn details summary{color:var(--acc);font-size:16px;padding:11px 0}
+.warn details{margin-top:10px}
+.slide details>div,.warn details>div{padding-left:24px}
+.panel+.panel{margin-top:16px}
+h3.first{margin-top:0}
+.sub{font-size:15.5px;color:var(--soft);margin-bottom:10px}
+.try{margin:16px 0}.hint{font-size:14.5px;color:var(--soft);margin:10px 0 0}
+.nums span,.figs span{display:block;font-size:14.5px;line-height:1.4;margin-top:3px}
+.panel .files{margin:16px 0 0}
+table{border-collapse:collapse;width:100%;margin:0 0 1em;font-size:16px}
+th,td{text-align:left;padding:10px 12px 10px 0;border-bottom:1px solid var(--line);vertical-align:top}
+thead th{font-size:14.5px;color:var(--soft);font-weight:500}tbody th{font-weight:500}td b{color:var(--acc)}
 </style>
 </head>
 <body>
+<input type="checkbox" id="themeT" class="vh" aria-label="Dark mode">
 
 <nav class="top" aria-label="Main">
   <div class="in">
     <a class="brand" href="#top"><i>GG</i>Team guide</a>
     <div class="links" id="links">
       <a href="#overview">Overview</a><a href="#sao">Sao</a><a href="#soun">Soun</a><a href="#kong">Kong</a>
-      <a href="#hong">Hong</a><a href="#eang">Eang</a><a href="#anyone">Q&amp;A</a><a href="#glossary">Glossary</a>
+      <a href="#hong">Hong</a><a href="#eang">Eang</a><a href="#anyone">Q&amp;A</a><a href="#glossary" class="">Glossary</a>
     </div>
-    <div class="acts"><button id="scriptBtn" class="nbtn" type="button" aria-label="Open the slide script" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4M7 9h6M7 12h10"/></svg><span>Script</span></button>
-    <button id="theme" class="nbtn" type="button" aria-label="Switch dark or light mode"></button></div>
+    <div class="acts"><a id="scriptBtn" class="nbtn" href="#script" aria-label="Open the slide script"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="13" rx="2"></rect><path d="M8 21h8M12 17v4M7 9h6M7 12h10"></path></svg><span class="t">Script</span></a>
+    <label id="theme" class="nbtn" for="themeT"><span class="to-dark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"></path></svg><span class="t">Dark</span></span><span class="to-light"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg><span class="t">Light</span></span></label></div>
   </div>
 </nav>
 
@@ -171,8 +243,8 @@ footer{color:var(--soft);font-size:14px}
 <div class="wrap">
   <h1>GGSearch, explained part by part</h1>
   <p>Each of us presents one block of slides from start to finish. Open your part to see what to say, how it works in the code, and the questions you should be ready for.</p>
-  <div class="parts" id="parts"></div>
-  <div class="total">12 minutes for 23 slides, then about 3 minutes of questions. Times are also at the start of each slide's speaker notes.</div>
+  <div class="parts" id="parts"><a href="#sao"><span class="sl">Slides 1–7</span><b>Sao Sethavathanak</b><span class="tp">The problem, research questions, what we built, architecture</span><span class="tm">3 min 10 s</span></a><a href="#soun"><span class="sl">Slides 8–11</span><b>Soun Sokhunmony</b><span class="tp">Words, the inverted index, BM25</span><span class="tm">2 min</span></a><a href="#kong"><span class="sl">Slides 12–15</span><b>Kong Visal</b><span class="tp">Nicknames, freshness, game hint, one search step by step</span><span class="tm">2 min</span></a><a href="#hong"><span class="sl">Slides 16–19</span><b>Hong Layeang</b><span class="tp">The same story, the example, live demo</span><span class="tm">3 min 20 s</span></a><a href="#eang"><span class="sl">Slides 20–24</span><b>Eang Haysan</b><span class="tp">Testing, the three scores, results, next steps, thank you</span><span class="tm">2 min 10 s</span></a></div>
+  <div class="total">About 12 min 40 s for 24 slides, then about 3 minutes of questions. Times are also at the start of each slide's speaker notes.</div>
 </div>
 </header>
 
@@ -182,19 +254,23 @@ footer{color:var(--soft);font-size:14px}
 <section class="band" id="overview"><div class="wrap">
   <div class="kicker">Everyone reads this first</div>
   <h2>How GGSearch fits together</h2>
-  <p>GGSearch crawls four esports news sites, cleans and groups the articles, indexes them with our own inverted index, and ranks them with BM25 plus four esports rules. The heavy work happens once, offline. The website only reads two finished files.</p>
+  <p class="lead">GGSearch is a search engine for esports news. It works in two stages:</p>
+  <div class="stages">
+    <div><b>Before anyone searches</b>We collect articles from four news sites, clean them, group the ones about the same story, and build an index. This runs once per crawl, on our computer, and saves two files.</div>
+    <div><b>When someone searches</b>The website looks up the words in those files, ranks the articles with BM25 plus our four esports rules, and shows the results. This takes about 10 milliseconds.</div>
+  </div>
   <figure class="pipe">
     <div class="scroll">
     <svg viewBox="0 0 1120 240" role="img" aria-label="The GGSearch pipeline: crawl, clean, group stories and index run once on our computer and produce two files; the web app ranks and shows results for every search; evaluation compares the ranking versions. Each step shows the slides that explain it.">
-      <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#fff"/></marker></defs>
+      <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#fff"></path></marker></defs>
       <g font-family="DM Sans, sans-serif" fill="#fff">
         <text x="12" y="20" font-size="13" opacity=".75">Once per crawl, on our computer</text>
         <text x="770" y="20" font-size="13" opacity=".75">For every search, on the live site</text>
-        <line x1="742" y1="8" x2="742" y2="232" stroke="#fff" stroke-opacity=".25" stroke-dasharray="4 5"/>
+        <line x1="742" y1="8" x2="742" y2="232" stroke="#fff" stroke-opacity=".25" stroke-dasharray="4 5"></line>
         <g stroke="#fff" stroke-opacity=".5" fill="rgba(255,255,255,.1)">
-          <rect x="12" y="36" width="140" height="92" rx="10"/><rect x="194" y="36" width="140" height="92" rx="10"/>
-          <rect x="376" y="36" width="140" height="92" rx="10"/><rect x="558" y="36" width="150" height="92" rx="10"/>
-          <rect x="770" y="36" width="150" height="92" rx="10"/><rect x="962" y="36" width="146" height="92" rx="10"/>
+          <rect x="12" y="36" width="140" height="92" rx="10"></rect><rect x="194" y="36" width="140" height="92" rx="10"></rect>
+          <rect x="376" y="36" width="140" height="92" rx="10"></rect><rect x="558" y="36" width="150" height="92" rx="10"></rect>
+          <rect x="770" y="36" width="150" height="92" rx="10"></rect><rect x="962" y="36" width="146" height="92" rx="10"></rect>
         </g>
         <g font-size="17" font-weight="700" text-anchor="middle">
           <text x="82" y="66">1 Crawl</text><text x="264" y="66">2 Clean</text><text x="446" y="66">3 Group</text>
@@ -209,53 +285,97 @@ footer{color:var(--soft);font-size:14px}
           <text x="633" y="113">slides 8–9</text><text x="845" y="113">slides 10–15</text><text x="1035" y="113">slides 18–19</text>
         </g>
         <g stroke="#fff" stroke-width="1.6" marker-end="url(#ar)">
-          <line x1="152" y1="82" x2="190" y2="82"/><line x1="334" y1="82" x2="372" y2="82"/><line x1="516" y1="82" x2="554" y2="82"/>
-          <line x1="920" y1="82" x2="958" y2="82"/>
+          <line x1="152" y1="82" x2="190" y2="82"></line><line x1="334" y1="82" x2="372" y2="82"></line><line x1="516" y1="82" x2="554" y2="82"></line>
+          <line x1="920" y1="82" x2="958" y2="82"></line>
         </g>
-        <path d="M633 128V156" stroke="#fff" stroke-width="1.6" marker-end="url(#ar)"/>
-        <rect x="538" y="160" width="190" height="46" rx="8" fill="rgba(255,255,255,.18)"/>
+        <path d="M633 128V156" stroke="#fff" stroke-width="1.6" marker-end="url(#ar)"></path>
+        <rect x="538" y="160" width="190" height="46" rx="8" fill="rgba(255,255,255,.18)"></rect>
         <text x="633" y="180" font-size="13" text-anchor="middle" font-weight="700">articles.jsonl + bm25.pkl</text>
         <text x="633" y="197" font-size="12" text-anchor="middle" opacity=".85">kept in memory, no database</text>
-        <path d="M728 183H800V132" stroke="#fff" stroke-width="1.6" fill="none" marker-end="url(#ar)"/>
+        <path d="M728 183H800V132" stroke="#fff" stroke-width="1.6" fill="none" marker-end="url(#ar)"></path>
         <text x="810" y="160" font-size="12" opacity=".85">loaded at start</text>
-        <rect x="850" y="178" width="200" height="44" rx="8" fill="none" stroke="#fff" stroke-opacity=".5" stroke-dasharray="4 4"/>
+        <rect x="850" y="178" width="200" height="44" rx="8" fill="none" stroke="#fff" stroke-opacity=".5" stroke-dasharray="4 4"></rect>
         <text x="950" y="198" font-size="14" text-anchor="middle" font-weight="700">7 Evaluate</text>
-        <text x="950" y="214" font-size="13" text-anchor="middle" fill="#d6d3ff" font-weight="700">slides 20–21</text>
+        <text x="950" y="214" font-size="13" text-anchor="middle" fill="#d6d3ff" font-weight="700">slides 20–22</text>
       </g>
     </svg>
     </div>
-    <figcaption>Steps 1–4 run by hand once per crawl and write two files. A search only does steps 5 and 6, so it takes about 10 milliseconds. Light purple shows which slides explain each step.</figcaption>
+    <figcaption>Steps 1–4 run once per crawl. Steps 5 and 6 run for every search. Step 7 is how we test the ranking. The light purple text shows which slides explain each step.</figcaption>
   </figure>
   <div class="figs">
     <div><b>13,858</b><span>articles, Feb 2019 – Dec 2026</span></div>
     <div><b>4 sites</b><span>ONE Esports, GosuGamers, VLR.gg, Tiebreaker Times</span></div>
     <div><b>55,525</b><span>different words in the index</span></div>
-    <div><b>2.4%</b><span>of articles share a story with another site</span></div>
-    <div><b>40</b><span>test questions, 7 ranking versions</span></div>
+    <div><b>2.4%</b><span>of articles share a story with another article</span></div>
+    <div><b>40</b><span>test questions, graded by AI (Claude), on 7 ranking versions</span></div>
   </div>
+  <div class="howto"><b>How to use your part:</b> learn the short summary first, then the main point of each slide. Open “More detail” only when you want to know how it works. Unsure about a word? Check the <a href="#glossary">glossary</a>. For the exact words to say, open <a href="#script">Script</a>.</div>
 </div></section>
 
 <!-- ============ SAO 1–7 ============ -->
 <section class="band" id="sao"><div class="wrap">
   <div class="kicker">Sao Sethavathanak · slides 1–7 · 3 min 10 s</div>
   <h2>Opening: the problem, our questions and what we built</h2>
-  <div class="slides"><span>1 Title</span><span>2 Team</span><span>3 Contents</span><span>4 Why it's hard</span><span>5 Research questions</span><span>6 What we built</span><span>7 Architecture</span></div>
-  <div class="say"><small>Say it in one breath</small>Fans read many sites, and a normal keyword search gets three things wrong: it doesn't know “latest” means new, it doesn't know RRQ is Rex Regum Qeon, and it can't tell a team called Liquid from the word. We built a search engine for 13,858 articles from four sites, and we measured whether our fixes help.</div>
+  <div class="say"><small>Your part in short</small>Normal keyword search gets three things wrong with esports news: new articles, team nicknames, and teams that play more than one game. We built a search engine for 13,858 articles from four sites to fix that. On a small first test, it beat plain BM25.</div>
   <div class="two">
     <div>
-      <h3 style="margin-top:0">Your slides in order</h3>
-      <ol class="steps">
-        <li><b>Slides 1–3:</b> name the project, introduce each person in one sentence, then read the seven parts quickly. Keep it under a minute.</li>
-        <li><b>Slide 4, the three problems.</b> “latest Dota 2 roster changes”: old articles come first, because plain search doesn't know “latest” means new. “RRQ”: fans type the short name, articles write Rex Regum Qeon. “Liquid”: a team name and an ordinary word.</li>
-        <li><b>Slide 5, the three research questions.</b> 1 Freshness: do newer articles ranked higher give better results? 2 Nicknames: does knowing RRQ = Rex Regum Qeon help? 3 Same story: how much news is repeated, and does grouping help? The first two compare our ranking with plain BM25. Eang answers them at the end.</li>
-        <li><b>Slide 6, what we built.</b> 13,858 articles (we promised 8,000 in the proposal), 4 sites, 3 games. English only, and a snapshot to December 2026, not live news.</li>
-        <li><b>Slide 7, architecture.</b> Top half, once per crawl on our computer: crawl → clean → group → index. That writes two files: <code>articles.jsonl</code> (45 MB) and <code>bm25.pkl</code> (60 MB). Bottom half, for every search: browser → Flask app → our search engine, which ranks with the files already in memory. No database. Trade-off: new articles only appear after we crawl, rebuild and deploy again.</li>
-      </ol>
-      <h3>How the crawler works (in case you're asked)</h3>
-      <p>Scrapy, with one spider per kind of site. <code>wordpress.py</code> asks the WordPress API of ONE Esports and Tiebreaker Times for 100 posts at a time. <code>gosugamers.py</code> reads GosuGamers' quarterly sitemaps. <code>vlr.py</code> walks VLR.gg's news pages. Settings: obey robots.txt, one request at a time per site, about 2 seconds between requests, slow down automatically if the site is slow, and a user agent that says who we are. Responses are cached for 7 days, so fixing a spider doesn't hit the site again.</p>
+      <article class="slide"><h3><span class="n">1–3</span>Title, team and contents</h3>
+        <p class="point">Keep all three under a minute.</p>
+        <ul><li>Name the project.</li><li>Introduce each person in one sentence.</li><li>Read the contents quickly.</li></ul>
+      </article>
+      <article class="slide"><h3><span class="n">4</span>Why searching for esports news is hard</h3>
+        <p class="point">Normal keyword search fails in three ways.</p>
+        <ul>
+          <li><b>“latest Dota 2 roster changes”:</b> old articles come first, because plain search doesn't know “latest” means new.</li>
+          <li><b>“RRQ”:</b> fans type the short name, but many articles write Rex Regum Qeon.</li>
+          <li><b>“Team Liquid”:</b> it plays both Dota 2 and Valorant, so news about the wrong game can come up.</li>
+        </ul>
+        <details><summary>More detail: how we fix the third one</summary><div><p>If the search names the game, our game hint moves articles about other games down.</p></div></details>
+      </article>
+      <article class="slide"><h3><span class="n">5</span>Our research questions</h3>
+        <p class="point">We wanted to measure three things. Eang answers them at the end.</p>
+        <ul>
+          <li><b>Freshness:</b> are results better when newer articles rank higher?</li>
+          <li><b>Nicknames:</b> does knowing RRQ = Rex Regum Qeon help?</li>
+          <li><b>Same story:</b> how much news is repeated, and does grouping it help?</li>
+        </ul>
+        <p>The first two compare our ranking with plain BM25.</p>
+      </article>
+      <article class="slide"><h3><span class="n">6</span>What we built</h3>
+        <p class="point">13,858 articles, 4 sites, 3 games. We promised 8,000 articles in the proposal.</p>
+        <p>Be open about the limits:</p>
+        <ul>
+          <li>English only.</li>
+          <li>A snapshot up to December 2026, not live news.</li>
+          <li>Dota 2 news mostly stops in 2024. Only 11 of 3,708 Dota 2 articles are from 2025 or 2026.</li>
+        </ul>
+      </article>
+      <article class="slide"><h3><span class="n">7</span>System architecture</h3>
+        <p class="point">The top half prepares the data once. The bottom half answers each search.</p>
+        <ul>
+          <li><b>Top half, on our computer:</b> crawl → clean → group → index. This makes two files.</li>
+          <li><b>Bottom half, for every search:</b> browser → Flask app → our search engine, which ranks using the two files in memory.</li>
+          <li><b>The trade-off:</b> there's no database, so it's simple. But new articles only appear after we crawl, rebuild and deploy again.</li>
+        </ul>
+        <details><summary>More detail: the two files</summary><div><p><code>articles.jsonl</code> (45 MB) and <code>bm25.pkl</code> (60 MB).</p></div></details>
+        <details><summary>More detail: how the crawler works</summary><div>
+          <p>We use Scrapy, with one spider (a small crawling program) per kind of site:</p>
+          <ul>
+            <li><code>wordpress.py</code> asks the WordPress API of ONE Esports and Tiebreaker Times for 100 posts at a time.</li>
+            <li><code>gosugamers.py</code> reads GosuGamers' quarterly sitemaps.</li>
+            <li><code>vlr.py</code> goes through VLR.gg's news pages.</li>
+          </ul>
+          <p>It crawls politely:</p>
+          <ul>
+            <li>It obeys robots.txt and says who we are.</li>
+            <li>It sends one request at a time per site, about 2 seconds apart, and slows down if the site is slow.</li>
+            <li>It saves responses for 7 days, so fixing a spider doesn't load the site again.</li>
+          </ul></div></details>
+      </article>
     </div>
     <div class="panel">
-      <h3 style="margin-top:0">Numbers to know</h3>
+      <h3 class="first">Numbers to know</h3>
+      <p class="sub">Articles from each site</p>
       <div class="nums">
         <div><b>6,546</b><span>ONE Esports (all 3 games)</span></div>
         <div><b>2,507</b><span>GosuGamers</span></div>
@@ -263,13 +383,14 @@ footer{color:var(--soft);font-size:14px}
         <div><b>2,319</b><span>Tiebreaker Times (MLBB only)</span></div>
       </div>
       <h3>Questions you may get</h3>
-      <details><summary>Why these four sites?</summary><div><p>The proposal had Dot Esports and Esports.gg, but both block crawlers with Cloudflare, so we replaced them with Tiebreaker Times and GosuGamers.</p></div></details>
-      <details><summary>Why not Liquipedia?</summary><div><p>Its terms say the API is for editing, and automated access to its normal pages isn't allowed without an approved key. So the nickname list is hand-made.</p></div></details>
-      <details><summary>Is crawling these sites OK?</summary><div><p>We follow robots.txt, send one request at a time, wait about 2 seconds, cache responses, say who we are, and use the official API where a site has one. We only show a short preview and link to the original.</p></div></details>
-      <details><summary>Why does the data stop in December 2026?</summary><div><p>It's a snapshot. ONE Esports also stopped publishing in mid-2025, which is why we dropped the proposal's “2024 onwards” limit and kept older articles.</p></div></details>
-      <details><summary>Why no database?</summary><div><p>The data only changes when we crawl again, and two files fit in memory. A database would add something to run without making search faster.</p></div></details>
-      <details><summary>How is this different from Google?</summary><div><p>It only searches esports news from four sites, knows team nicknames, understands “latest”, groups the same story from different sites, and explains why each result ranks where it does.</p></div></details>
-      <p class="files" style="margin-top:12px">Code: <code>crawler/ggcrawl/</code>, <code>app/</code></p>
+      <details><summary>Why these four sites?</summary><div><p>We first planned to use Dot Esports and Esports.gg, but both block crawlers with Cloudflare. We replaced them with Tiebreaker Times and GosuGamers.</p></div></details>
+      <details><summary>Why not Liquipedia?</summary><div><p>Its terms say the API is for editing, and automated access to its normal pages needs an approved key. So we made the nickname list by hand.</p></div></details>
+      <details><summary>Is crawling these sites OK?</summary><div><p>Yes, we were careful. We follow robots.txt, send one request at a time, wait about 2 seconds, save responses, say who we are, and use the official API where there is one. We only show a short preview and link to the original.</p></div></details>
+      <details><summary>Why does the data stop in December 2026?</summary><div><p>It's a snapshot, not a live feed.</p><p>ONE Esports also stopped publishing in mid-2025. That's why we dropped the proposal's “2024 onwards” limit and kept older articles.</p></div></details>
+      <details><summary>Why is there so little new Dota 2 news?</summary><div><p>Our sources gave us only 10 Dota 2 articles from 2025 and 1 from 2026. Most of our 2026 articles are about Valorant (433), and 38 are about MLBB. That's why the live demo uses a Valorant search.</p></div></details>
+      <details><summary>Why no database?</summary><div><p>The data only changes when we crawl again, and two files fit in memory. A database would be one more thing to run, without making search faster.</p></div></details>
+      <details><summary>How is this different from Google?</summary><div><p>It only searches esports news from four sites. It knows team nicknames, understands “latest”, groups the same story from different sites, and explains why each result ranks where it does.</p></div></details>
+      <p class="files">Code: <code>crawler/ggcrawl/</code>, <code>app/</code></p>
     </div>
   </div>
 </div></section>
@@ -278,50 +399,79 @@ footer{color:var(--soft);font-size:14px}
 <section class="band" id="soun"><div class="wrap">
   <div class="kicker">Soun Sokhunmony · slides 8–11 · 2 min</div>
   <h2>Words, the inverted index and BM25</h2>
-  <div class="slides"><span>8 Turning text into words</span><span>9 The inverted index</span><span>10 Ranking with BM25</span><span>11 BM25 on a real article</span></div>
-  <div class="say"><small>Say it in one breath</small>Articles and searches are cut into words the same way. The index works like the index at the back of a book: for each word, the articles that use it and how many times. BM25 turns those counts into a score: rare words count more, repeats count less and less, and long articles get a small penalty.</div>
+  <div class="say"><small>Your part in short</small>We cut articles and searches into words the same way. The index works like the one at the back of a book: it lists which articles use each word. BM25 turns those counts into a score, so the best matches come first.</div>
   <div class="two">
     <div>
-      <h3 style="margin-top:0">Slide 8: turning text into words (<code>ggsearch/text.py</code>)</h3>
-      <p>Lowercase, remove accents, cut on anything that isn't a letter or digit, but keep version numbers whole (7.39), so a patch search doesn't match every 7 and 39. Nicknames become one word (Rex Regum Qeon → rrq). Then 70 very common words and single letters are dropped. <b>No stemming</b>: it would turn “Falcons” into “falcon” and “Execration” into “execr”, and names matter more to us than plurals.</p>
-      <div class="panel">
-        <label for="tokin">Type a headline or a search</label>
-        <input type="text" id="tokin" value="Rex Regum Qeon’s new roster for MPL ID!">
-        <div class="presets" id="tokpre"></div>
-        <div class="chips" id="tokout" aria-live="polite"></div>
-        <p style="font-size:13.5px;color:var(--soft);margin:10px 0 0">Purple = a nickname turned into one word. Crossed out = dropped. Same rules and nickname list as the real code.</p>
-      </div>
-      <h3>Slide 9: the index (<code>ggsearch/index.py</code>)</h3>
-      <ol class="steps">
-        <li>For every word, store the article numbers that contain it and the count in each: a <i>posting list</i>. Example: “rrq” is in 922 articles and appears 10 times in the slide 11 article.</li>
-        <li>Headlines are indexed apart from the full text, so the ranking can give headlines extra weight. Each is also stored with and without nicknames, so the evaluation can switch nicknames off without rebuilding.</li>
-        <li>Each article's length is stored for BM25. Average: 314 words after processing.</li>
-        <li>Saved as <code>bm25.pkl</code> with numpy arrays. A search only opens the lists for its own words, so it takes milliseconds instead of reading 13,858 articles.</li>
-      </ol>
+      <article class="slide"><h3><span class="n">8</span>Turning text into words</h3>
+        <p class="point">Articles and searches go through the same steps, so their words can match.</p>
+        <ol>
+          <li>Make everything lowercase and remove accents.</li>
+          <li>Split into words, but keep version numbers like 7.39 whole. Otherwise a patch search would match every 7 and 39.</li>
+          <li>Turn nicknames into one word: Rex Regum Qeon → rrq.</li>
+          <li>Drop 70 very common words, like “the”, and single letters.</li>
+        </ol>
+        <p><b>We don't use stemming</b> (cutting words to their root). It damages names: “Falcons” becomes “falcon” and “Execration” becomes “execr”.</p>
+        <div class="panel try">
+          <b>Try it</b>
+          <label for="tokin">Type a headline or a search</label>
+          <input type="text" id="tokin" value="Rex Regum Qeon’s new roster for MPL ID!">
+          <div class="presets" id="tokpre"><button type="button" data-i="0">Rex Regum Qeon’s new ros…</button><button type="button" data-i="1">The International 2022: …</button><button type="button" data-i="2">Patch 7.39e is out</button><button type="button" data-i="3">Team Liquid PH vs Paper …</button><button type="button" data-i="4">Who won the MLBB Mid Sea…</button></div>
+          <div class="chips" id="tokout" aria-live="polite"><span class="al">rrq</span><span class="drop">s</span><span class="">new</span><span class="">roster</span><span class="drop">for</span><span class="">mpl</span><span class="">id</span></div>
+          <p class="hint">Purple = a nickname turned into one word. Crossed out = dropped. Same rules and nickname list as the real code.</p>
+        </div>
+      </article>
+      <article class="slide"><h3><span class="n">9</span>The inverted index</h3>
+        <p class="point">For each word, the index lists every article that uses it and how many times.</p>
+        <ul>
+          <li><b>Example:</b> “rrq” is in 922 articles. It appears 10 times in the article on slide 11.</li>
+          <li><b>Why it's fast:</b> a search only opens the lists for its own words, instead of reading all 13,858 articles.</li>
+        </ul>
+        <details><summary>More detail: what else the index stores</summary><div><ul>
+          <li>One word's list is called a <i>posting list</i>.</li>
+          <li>Headlines are indexed apart from the full text, so they can get extra weight.</li>
+          <li>Text and headlines are each stored with and without nicknames. That lets us test with nicknames off, without rebuilding.</li>
+          <li>Each article's length is stored for BM25. The average is 314 words after processing.</li>
+          <li>It's all saved in <code>bm25.pkl</code> with numpy arrays.</li>
+        </ul></div></details>
+      </article>
+      <article class="slide"><h3><span class="n">10</span>Ranking with BM25</h3>
+        <p class="point">Each search word gives an article a score, and the scores add up. Three things matter:</p>
+        <ul>
+          <li><b>How often the word appears (tf):</b> more is better, but each extra use adds less.</li>
+          <li><b>How rare the word is (IDF):</b> a rare word like “rrq” is worth more than a common one like “roster”.</li>
+          <li><b>How long the article is:</b> long articles repeat words naturally, so they score a bit lower.</li>
+        </ul>
+      </article>
+      <article class="slide"><h3><span class="n">11</span>BM25 on a real article</h3>
+        <p class="point">For the search “rrq roster”, the top article scores 7.70.</p>
+        <div class="formula">“rrq” 5.46 + “roster” 2.24 = 7.70</div>
+        <p>“rrq” gives more than twice as much, mainly because it's in far fewer articles: 922 against 4,381.</p>
+      </article>
     </div>
     <div>
       <div class="panel">
-        <h3 style="margin-top:0">Slides 10–11: BM25 calculator</h3>
-        <p style="font-size:15px">One word's score in one article, with our real collection (13,858 articles, average length 314). It starts on slide 11's “rrq”.</p>
-        <div class="formula">IDF = ln(1 + (N − df + 0.5) ÷ (df + 0.5))<br>score = IDF × tf × (k1 + 1) ÷ (tf + k1 × (1 − b + b × length ÷ average))</div>
+        <h3 class="first">Try it: BM25 calculator</h3>
+        <p class="sub">The score of one word in one article, using our real collection. It starts on slide 11's “rrq”. Change a number and watch the score.</p>
         <div class="grid3">
-          <div><label for="df">df (articles with it)</label><input type="number" id="df" min="1" max="13858" value="922"></div>
-          <div><label for="tf">tf (times in article)</label><input type="number" id="tf" min="0" max="200" value="10"></div>
-          <div><label for="len">length (words)</label><input type="number" id="len" min="1" max="5000" value="216"></div>
+          <div><label for="df">Articles with the word (df)</label><input type="number" id="df" min="1" max="13858" value="922"></div>
+          <div><label for="tf">Times in this article (tf)</label><input type="number" id="tf" min="0" max="200" value="10"></div>
+          <div><label for="len">Article length in words</label><input type="number" id="len" min="1" max="5000" value="216"></div>
         </div>
         <label for="k1">k1 = <span id="k1v">1.2</span> (how fast repeats stop helping)</label><input type="range" id="k1" min="0" max="3" step="0.1" value="1.2">
         <label for="b">b = <span id="bv">0.75</span> (how much length matters)</label><input type="range" id="b" min="0" max="1" step="0.05" value="0.75">
         <div class="presets" id="bmpre"><button type="button" data-p="922,10,216">rrq</button><button type="button" data-p="4381,7,216">roster</button><button type="button" data-p="1468,1,216">change</button><button type="button" data-p="922,30,216">rrq ×30</button><button type="button" data-p="922,10,900">long article</button></div>
-        <div class="out"><div><b id="score">5.46</b> <span>score</span></div><span id="parts2"></span></div>
-        <p style="font-size:15px;margin:12px 0 0">Slide 11: “rrq” 5.46 + “roster” 2.24 = <b>7.70</b>. rrq gives twice as much mainly because it's in far fewer articles (922 vs 4,381).</p>
+        <div class="out"><div><b id="score">5.46</b> <span>score</span></div><span id="parts2">IDF 2.71 × tf part 2.01 (length factor 0.77)</span></div>
+        <details><summary>Show the formula</summary><div><div class="formula">IDF = ln(1 + (N − df + 0.5) ÷ (df + 0.5))<br><br>score = IDF × tf × (k1 + 1) ÷ (tf + k1 × (1 − b + b × length ÷ average))</div><p>N = 13,858 articles. Average length = 314 words.</p></div></details>
       </div>
-      <h3>Questions you may get</h3>
-      <details><summary>Why write our own index instead of Elasticsearch?</summary><div><p>It's the point of the course: we can show how every score is made and switch each rule on and off. At 13,858 articles, Python and numpy are fast enough (about 10 ms a search).</p></div></details>
-      <details><summary>Why no stemming?</summary><div><p>It damages names: Falcons → falcon, Execration → execr. Team and player names matter more in esports than plurals.</p></div></details>
+      <div class="panel">
+      <h3 class="first">Questions you may get</h3>
+      <details><summary>Why write our own index instead of Elasticsearch?</summary><div><p>It's the point of the course. We can show how every score is made and switch each rule on and off. With 13,858 articles, Python and numpy are fast enough: about 10 ms a search.</p></div></details>
+      <details><summary>Why no stemming?</summary><div><p>It damages names: Falcons → falcon, Execration → execr. In esports, team and player names matter more than plurals.</p></div></details>
       <details><summary>Why “1 + …” inside the log?</summary><div><p>That's the Lucene version of IDF. Without it, a word in more than half the articles would get a negative score.</p></div></details>
-      <details><summary>Why k1 = 1.2 and b = 0.75?</summary><div><p>They're the standard defaults. We didn't tune them, so we can't be accused of fitting them to our test questions.</p></div></details>
-      <details><summary>What happens to a word that isn't in the index?</summary><div><p>It has no posting list, so it adds nothing to any score. The other words in the search still match.</p></div></details>
-      <p class="files" style="margin-top:12px">Code: <code>ggsearch/text.py</code>, <code>ggsearch/index.py</code>, BM25 class in <code>ggsearch/search.py</code></p>
+      <details><summary>Why k1 = 1.2 and b = 0.75?</summary><div><p>They're the standard defaults. We didn't tune them, so nobody can say we fitted them to our test questions.</p></div></details>
+      <details><summary>What happens to a word that isn't in the index?</summary><div><p>It adds nothing to any score. The other words in the search still match.</p></div></details>
+      <p class="files">Code: <code>ggsearch/text.py</code>, <code>ggsearch/index.py</code>, BM25 class in <code>ggsearch/search.py</code></p>
+      </div>
     </div>
   </div>
 </div></section>
@@ -330,37 +480,88 @@ footer{color:var(--soft);font-size:14px}
 <section class="band" id="kong"><div class="wrap">
   <div class="kicker">Kong Visal · slides 12–15 · 2 min</div>
   <h2>What we added to BM25</h2>
-  <div class="slides"><span>12 What we added</span><span>13 Nicknames</span><span>14 Freshness</span><span>15 What happens during a search</span></div>
-  <div class="say"><small>Say it in one breath</small>BM25 only compares words, so we added four rules that understand esports: nicknames, a title boost, freshness for searches that say “latest”, and a game hint. Each one can be switched off, which is how we test whether it helps.</div>
+  <div class="say"><small>Your part in short</small>BM25 only compares words. We added four rules that understand esports: nicknames, a title boost, freshness and a game hint. Each one can be switched off, which is how we test whether it helps.</div>
   <div class="two">
     <div>
-      <h3 style="margin-top:0">The full score (<code>ggsearch/search.py</code>)</h3>
-      <div class="formula">(BM25 on text + 0.5 × BM25 on title) × game hint × freshness</div>
-      <ol class="steps">
-        <li><b>Nicknames (slide 13).</b> <code>ggsearch/aliases.tsv</code> has 36 hand-made lines, each a name and its other spellings: rrq ← rex regum qeon, prx ← paper rex, ti ← the international. They apply to articles and searches, longest match first, so “team liquid ph” becomes tlph and not liquid. TI9–TI12 also count as ti. They work when text becomes words, so they aren't in the formula.</li>
-        <li><b>Title boost.</b> A match in the headline adds half its title score, because headlines say what an article is about.</li>
-        <li><b>Freshness (slide 14).</b> Only when the search sounds recent: latest, recent, newest, today, tonight, yesterday, now, current, upcoming, last night, this week/weekend/season/year. Score × (1 + 2 × 0.5^(age ÷ 365)): ×3 brand new, ×2 at one year, ×1.5 at two, ×1.13 at four. Age counts from our newest article (12 Dec 2026). The word “latest” is removed from the search, because it says when, not what.</li>
-        <li><b>Game hint.</b> If the search is clearly about one game (“dota”, “TI12”, “M5”, “MPL”, “VCT”, or a team tied to one game), other games' scores are halved. They move down, never disappear. If the search names two games, the hint stays off.</li>
-      </ol>
-      <h3>Slide 15: one search, step by step</h3>
-      <p>“latest dota 2 roster changes” splits into two paths. Top: the words dota, 2, roster, changes go to the index, and BM25 scores the text and title of every article with at least one of them. Bottom: the clues “latest” (freshness on) and “dota” (game hint on). Both meet in the final score, then: filter, sort, show one article per story. Top 10 out of 10,733 matches, in about 14 ms.</p>
+      <article class="slide"><h3><span class="n">12</span>What we added to BM25</h3>
+        <p class="point">Four rules on top of BM25:</p>
+        <ul>
+          <li><b>Nicknames:</b> RRQ also finds Rex Regum Qeon.</li>
+          <li><b>Title boost:</b> a match in the headline counts more, because headlines say what an article is about.</li>
+          <li><b>Freshness:</b> if the search says “latest”, newer articles move up.</li>
+          <li><b>Game hint:</b> if the search is clearly about one game, articles about other games move down.</li>
+        </ul>
+        <details><summary>More detail: the full score</summary><div>
+          <div class="formula">(BM25 on text + 0.5 × BM25 on title) × game hint × freshness</div>
+          <p>Nicknames aren't in the formula, because they work earlier, when text is turned into words.</p></div></details>
+        <details><summary>More detail: how the game hint works</summary><div><ul>
+          <li>It looks for clues like “dota”, “TI12”, “M5”, “MPL”, “VCT”, or a team tied to one game.</li>
+          <li>Other games' scores are cut in half. They move down but never disappear.</li>
+          <li>If the search names two games, the hint stays off.</li>
+        </ul></div></details>
+      </article>
+      <article class="slide"><h3><span class="n">13</span>Nicknames: one name for each team</h3>
+        <p class="point">Our hand-made list covers 36 teams, leagues and tournaments. All spellings become the same word.</p>
+        <ul>
+          <li>Rex Regum Qeon → rrq</li><li>Paper Rex → prx</li><li>The International → ti</li>
+        </ul>
+        <p>This finds more articles, but more matches doesn't always mean better results. That's what the testing checks.</p>
+        <details><summary>More detail: how matching works</summary><div><ul>
+          <li>The list is in <code>ggsearch/aliases.tsv</code>, one name per line with its other spellings. It applies to both articles and searches.</li>
+          <li>The longest name wins, so “team liquid ph” becomes tlph, not liquid.</li>
+          <li>TI9 to TI12 also count as ti.</li>
+        </ul></div></details>
+      </article>
+      <article class="slide"><h3><span class="n">14</span>Freshness: newer articles move up</h3>
+        <p class="point">It only switches on when a search sounds recent, like “latest”, “today” or “this week”.</p>
+        <div class="nums">
+          <div><b>×3</b><span>brand new</span></div><div><b>×2</b><span>1 year old</span></div><div><b>×1.5</b><span>2 years old</span></div><div><b>×1.13</b><span>4 years old</span></div>
+        </div>
+        <ul>
+          <li>Old articles are never removed. Their boost just gets smaller.</li>
+          <li>We take “latest” out of the search, because it says when, not what.</li>
+          <li>“Who won TI11” gets no boost, because the answer is from 2022.</li>
+        </ul>
+        <details><summary>More detail: formula and trigger words</summary><div>
+          <div class="formula">score × (1 + 2 × 0.5^(age in days ÷ 365))</div>
+          <p>Age counts from our newest article (12 Dec 2026).</p>
+          <p><b>Trigger words:</b> latest, recent, newest, today, tonight, yesterday, now, current, upcoming, last night, this week/weekend/season/year.</p></div></details>
+      </article>
+      <article class="slide"><h3><span class="n">15</span>What happens during a search</h3>
+        <p class="point">Follow one search: “latest dota 2 roster changes”.</p>
+        <ol>
+          <li><b>Words (top path):</b> dota, 2, roster and changes go to the index. BM25 scores the text and title of every article with at least one of them.</li>
+          <li><b>Clues (bottom path):</b> “latest” turns freshness on, and “dota” turns the game hint on.</li>
+          <li><b>Final score:</b> both paths meet here.</li>
+          <li><b>Results:</b> filter, sort, and show one article per story.</li>
+        </ol>
+        <p>We get the top 10 out of 10,733 matches in about 14 ms.</p>
+      </article>
     </div>
     <div class="panel">
-      <h3 style="margin-top:0">Numbers to know</h3>
+      <h3 class="first">Numbers to know</h3>
+      <p class="sub">Matching articles, without → with nicknames</p>
       <div class="nums">
-        <div><b>826 → 922</b><span>articles matching RRQ, without → with nicknames</span></div>
+        <div><b>826 → 922</b><span>RRQ</span></div>
         <div><b>206 → 681</b><span>PRX</span></div>
         <div><b>961 → 2,842</b><span>TI (most articles write The International)</span></div>
-        <div><b>×3</b><span>biggest freshness boost</span></div>
       </div>
       <h3>Questions you may get</h3>
-      <details><summary>Doesn't boosting new articles hurt old questions?</summary><div><p>It only switches on when the search sounds recent. “who won TI11” gets no boost, because the right answer is from 2022. The <code>fresh_always</code> version boosts every search, so the evaluation can show the difference.</p></div></details>
-      <details><summary>How did you choose 0.5, ×3 and 365 days?</summary><div><p>By looking at examples, not by tuning on the 40 test questions. Tuning on the test questions would make the results look better than they are.</p></div></details>
-      <details><summary>Why add the title but multiply freshness and game?</summary><div><p>A title match is more evidence, so it adds to the text score. Freshness and game change how much a match is worth in this context, so they scale the total. An old article that matches well can still beat a new one that barely matches.</p></div></details>
-      <details><summary>More matches with nicknames: is that better?</summary><div><p>Not automatically. More matches doesn't mean a better top 10, which is why the evaluation compares <code>bm25</code> and <code>alias</code> on the 15 nickname questions.</p></div></details>
-      <details><summary>Can nicknames cause wrong matches?</summary><div><p>Yes, for short names: “sen” always becomes Sentinels, and “liquid” could be the Dota 2 or the MLBB team. The evaluation measures whether the list helps overall.</p></div></details>
-      <details><summary>What are the 7 versions?</summary><div><p><code>bm25</code> (baseline), <code>alias</code>, <code>title</code>, <code>fresh</code> (recent searches only), <code>fresh_always</code>, <code>game</code> (nicknames + game hint) and <code>full</code> (everything, the site's default).</p></div></details>
-      <p class="files" style="margin-top:12px">Code: <code>ggsearch/search.py</code> (Config, RUNS), <code>ggsearch/aliases.py</code>, <code>ggsearch/aliases.tsv</code></p>
+      <details><summary>Doesn't boosting new articles hurt old questions?</summary><div><p>No, because it only switches on when the search sounds recent. “who won TI11” gets no boost.</p><p>We also test a version called <code>fresh_always</code> that boosts every search, so we can show the difference.</p></div></details>
+      <details><summary>How did you choose 0.5, ×3 and 365 days?</summary><div><p>By looking at examples, not by tuning on the 40 test questions. Tuning on those would make our results look better than they are.</p></div></details>
+      <details><summary>Why add the title but multiply freshness and game?</summary><div><p>A title match is more evidence, so we add it. Freshness and game change how much a match is worth, so we multiply.</p><p>An old article that matches well can still beat a new one that barely matches.</p></div></details>
+      <details><summary>More matches with nicknames: is that better?</summary><div><p>Not automatically. More matches doesn't mean a better top 10. That's why we compare <code>bm25</code> and <code>alias</code> on the 15 nickname questions.</p></div></details>
+      <details><summary>Can nicknames cause wrong matches?</summary><div><p>Yes, with short names. “sen” always becomes Sentinels, and “liquid” could be the Dota 2 or the MLBB team.</p><p>In our test the list helped a little: over all 40 questions, 22 got better and 10 got worse. On the 15 nickname questions, 11 got better and 1 got worse.</p></div></details>
+      <details><summary>What are the 7 versions?</summary><div><ul>
+        <li><code>bm25</code>: the baseline</li>
+        <li><code>alias</code>: nicknames</li>
+        <li><code>title</code>: title boost</li>
+        <li><code>fresh</code>: freshness for recent searches only</li>
+        <li><code>fresh_always</code>: freshness for every search</li>
+        <li><code>game</code>: nicknames + game hint</li>
+        <li><code>full</code>: everything, used on the site</li>
+      </ul><p>No version has the game hint alone. Compare <code>game</code> with <code>alias</code> to see what it adds.</p></div></details>
+      <p class="files">Code: <code>ggsearch/search.py</code> (Config, RUNS), <code>ggsearch/aliases.py</code>, <code>ggsearch/aliases.tsv</code></p>
     </div>
   </div>
 </div></section>
@@ -369,84 +570,167 @@ footer{color:var(--soft);font-size:14px}
 <section class="band" id="hong"><div class="wrap">
   <div class="kicker">Hong Layeang · slides 16–19 · 3 min 20 s</div>
   <h2>The same story, the example and the live demo</h2>
-  <div class="slides"><span>16 How we find the same story</span><span>17 How often sites report the same story</span><span>18 “latest dota 2 roster changes”</span><span>19 Live demo</span></div>
-  <div class="say"><small>Say it in one breath</small>We link articles from different sites that report the same story, and only 2.4% of articles do, much less than we expected. Then we show the ranking working on a real search, and live on the website.</div>
+  <div class="say"><small>Your part in short</small>We link articles that report the same story. Only 2.4% of articles do, much less than we expected. Then we show the ranking on a real search, and live on the website.</div>
   <div class="two">
     <div>
-      <h3 style="margin-top:0">Slide 16: finding the same story (<code>ggsearch/dedup.py</code>)</h3>
-      <ol class="steps">
-        <li><b>Copied text: MinHash + LSH.</b> Cut each article into overlapping 5-word pieces. MinHash squeezes that set into 128 numbers, and two articles' codes agree about as often as their pieces overlap. LSH puts similar codes in the same bucket, so we only compare likely pairs instead of all 96 million.</li>
-        <li><b>Rewritten text: key-word Jaccard.</b> Two articles about the same game, from different sites, within 2 days: compare the key words of the title and first 1,500 characters. Shared ÷ total. At 0.25 or more, it's the same story.</li>
-        <li>Pairs join into groups. The earliest article represents the group, and search shows one article per story.</li>
-      </ol>
-      <div class="formula">Jaccard = 53 shared ÷ 148 total = 0.36 ≥ 0.25 → same story</div>
-      <h3>Slide 17: 2.4%</h3>
-      <p>335 of 13,858 articles share a story, in 161 groups, 153 of them across sites. Near-copies were rare: 20 articles in 8 groups, all one site repeating a template (giveaway posts, schedule pages). The picture is one real story from three sites: the Game Changers Championship.</p>
-      <h3>Slide 18: the example</h3>
-      <p>Same search twice. Plain BM25: 1 of the top 10 is from 2024 or later. GGSearch: 7, because it spots “latest” and “dota”. Say clearly that this shows the feature working, not that it's better. That's what testing measures, which leads into Eang's part.</p>
+      <article class="slide"><h3><span class="n">16</span>How we find the same story</h3>
+        <p class="point">We use two methods: one for copied text, one for rewritten text.</p>
+        <ul>
+          <li><b>Copied text (MinHash + LSH):</b> finds articles that are nearly identical, without comparing all 96 million pairs.</li>
+          <li><b>Rewritten text (key words):</b> compares the key words of two articles about the same game, from different sites, within 2 days. If at least 0.25 of the words are shared, it's the same story.</li>
+        </ul>
+        <div class="formula">53 shared ÷ 148 total = 0.36<br>0.36 is above 0.25 → same story</div>
+        <p>This “shared ÷ total” number is called the <b>Jaccard score</b>.</p>
+        <details><summary>More detail: how MinHash and LSH work</summary><div><ol>
+          <li>Cut each article into overlapping 5-word pieces.</li>
+          <li>MinHash turns those pieces into a code of 128 numbers. The more two articles overlap, the more their codes agree.</li>
+          <li>LSH puts similar codes in the same bucket, so we only compare likely pairs.</li>
+        </ol></div></details>
+        <details><summary>More detail: key words and groups</summary><div><p>Key words come from the title and the first 1,500 characters.</p><p>Matching pairs join into groups. The earliest article represents the group, and search shows one article per story.</p></div></details>
+      </article>
+      <article class="slide"><h3><span class="n">17</span>How often sites report the same story</h3>
+        <p class="point">Only 2.4%: 335 of 13,858 articles share a story.</p>
+        <ul>
+          <li>They form 161 groups, and 153 of those include more than one site.</li>
+          <li>The picture shows one real story from three sites: the Game Changers Championship.</li>
+          <li>Be honest: nobody has checked the groups by hand yet. The slide says so too.</li>
+        </ul>
+        <details><summary>More detail: near-copies</summary><div><p>They were rare: 20 articles in 8 groups. In each group, one site repeated its own template, like giveaway posts or schedule pages.</p></div></details>
+      </article>
+      <article class="slide"><h3><span class="n">18</span>“latest dota 2 roster changes”</h3>
+        <p class="point">The same search, two rankings. How many of the top 10 are from 2024 or later?</p>
+        <div class="nums">
+          <div><b>1 of 10</b><span>plain BM25</span></div><div><b>7 of 10</b><span>GGSearch, because it spots “latest” and “dota”</span></div>
+        </div>
+        <ul>
+          <li>None is from 2026, because we have only one Dota 2 article from that year.</li>
+          <li>Say clearly that this shows the feature <b>working</b>, not that it's <b>better</b>. Testing measures that, in Eang's part.</li>
+        </ul>
+      </article>
+      <article class="slide"><h3><span class="n">19</span>Live demo, about 2 minutes</h3>
+        <ol>
+          <li><b>Open</b> ggsearch.vercel.app.</li>
+          <li><b>Search “latest Valorant roster moves”.</b> Point at the two notes under the result count: “sounds recent” and “looks like a Valorant question”.</li>
+          <li><b>Click “compare with plain BM25”.</b> Point at the dates. With plain BM25, 2 of the top 10 are from 2025 or 2026. With GGSearch, all 10 are. Newer doesn't prove better, so don't claim that.</li>
+          <li><b>Search “PRX roster”.</b> Articles that only say “Paper Rex” still match.</li>
+          <li><b>Open a story page</b> with one story from several sites, or choose a game in the filter. The story page links back to slides 16–17.</li>
+        </ol>
+        <div class="warn"><b>If the internet fails:</b> stay on slide 19 and explain its screenshot. It shows the Dota 2 search from slide 18, with the same kind of notes.</div>
+      </article>
     </div>
     <div class="panel">
-      <h3 style="margin-top:0">Slide 19: demo script, about 2 minutes</h3>
-      <ol class="steps">
-        <li>Open ggsearch.vercel.app and search <b>latest Dota 2 roster changes</b>. Point at the two notes under the result count: “sounds recent” and “looks like a Dota 2 question”.</li>
-        <li>Click <b>compare with plain BM25</b> and point at the older dates.</li>
-        <li>Search <b>PRX roster</b>: articles that only say “Paper Rex” still match.</li>
-        <li>Choose a game in the filter, or open a story page that shows one story from several sites. That ties back to your slides 16–17.</li>
-      </ol>
-      <div class="warn"><b>If the internet fails:</b> stay on slide 19. Its screenshot shows the same search with the two notes, so explain from that.</div>
+      <h3 class="first">Numbers to know</h3>
+      <div class="nums">
+        <div><b>2.4%</b><span>of articles share a story</span></div>
+        <div><b>335</b><span>articles, in 161 groups</span></div>
+        <div><b>0.25</b><span>lowest score that counts as the same story</span></div>
+        <div><b>2 days</b><span>longest gap between two articles</span></div>
+      </div>
       <h3>Questions you may get</h3>
-      <details><summary>Why use two methods?</summary><div><p>MinHash only finds near-identical text, and sites almost never copy each other. Every cross-site story came from the key-word rule.</p></div></details>
-      <details><summary>Why 0.25 and 2 days?</summary><div><p>Picked by looking at examples, not tuned on the test questions. How well they work is what the story check measures.</p></div></details>
-      <details><summary>How accurate are the groups?</summary><div><p>Not measured yet. <code>eval/story_check.csv</code> has 50 random groups to mark y or n, then <code>python eval/story_check.py</code> gives the precision. Until then, say honestly that it isn't checked.</p></div></details>
-      <details><summary>Why is 2.4% so low?</summary><div><p>The sites cover different things: VLR is Valorant only, Tiebreaker Times is MPL Philippines, ONE Esports writes many guides. They overlap mainly on big events.</p></div></details>
-      <details><summary>Why fewer matches with GGSearch (10,733 vs 10,899)?</summary><div><p>GGSearch removes “latest” from the search, so articles that only matched “latest” drop out. The game hint moves articles down but never removes them.</p></div></details>
-      <details><summary>How is the text cleaned before all this? (backup slide)</summary><div><p><code>ggsearch/clean.py</code> removes scripts, captions, embedded tweets, related-article lists and VLR's hidden hover cards, drops “Read more” lines, converts dates to UTC, skips repeated URLs and articles under 50 words, and marks 871 guides (hero builds, skins) so users can hide them.</p></div></details>
-      <p class="files" style="margin-top:12px">Code: <code>ggsearch/dedup.py</code>, <code>ggsearch/clean.py</code>, <code>app/</code></p>
+      <details><summary>Why use two methods?</summary><div><p>MinHash only finds nearly identical text, and sites almost never copy each other. Every story shared across sites came from the key-word method.</p></div></details>
+      <details><summary>Why 0.25 and 2 days?</summary><div><p>We picked them by looking at examples, not by tuning on the test questions. The story check will measure how well they work.</p></div></details>
+      <details><summary>How accurate are the groups?</summary><div><p>We haven't measured it yet, so say that honestly.</p><p>To measure it: mark the 50 random groups in <code>eval/story_check.csv</code> with y or n, then run <code>python eval/story_check.py</code> to get the precision.</p></div></details>
+      <details><summary>Why is 2.4% so low?</summary><div><p>The sites cover different things. VLR is Valorant only, Tiebreaker Times covers MPL Philippines, and ONE Esports writes many guides. They mainly overlap on big events.</p></div></details>
+      <details><summary>Why fewer matches with GGSearch (10,733 vs 10,899)?</summary><div><p>GGSearch removes “latest” from the search, so articles that only matched “latest” drop out. The game hint isn't the reason: it moves articles down but never removes them.</p></div></details>
+      <details><summary>How is the text cleaned before all this? (backup slide)</summary><div><p><code>ggsearch/clean.py</code> does this:</p><ul>
+        <li>Removes scripts, captions, embedded tweets, related-article lists, “Read more” lines and VLR's hidden hover cards.</li>
+        <li>Converts dates to UTC.</li>
+        <li>Skips repeated URLs and articles under 50 words.</li>
+        <li>Marks 871 guides (hero builds, skins) so users can hide them.</li>
+      </ul></div></details>
+      <p class="files">Code: <code>ggsearch/dedup.py</code>, <code>ggsearch/clean.py</code>, <code>app/</code></p>
     </div>
   </div>
 </div></section>
 
-<!-- ============ EANG 20–23 ============ -->
+<!-- ============ EANG 20–24 ============ -->
 <section class="band" id="eang"><div class="wrap">
-  <div class="kicker">Eang Haysan · slides 20–23 · 1 min 30 s</div>
-  <h2>Testing, next steps and closing</h2>
-  <div class="slides"><span>20 How we test it</span><span>21 What the three scores mean</span><span>22 What we would improve next</span><span>23 Thank you</span></div>
-  <div class="say"><small>Say it in one breath</small>We wrote 40 searches real fans would type, graded the top 10 results of all 7 versions without knowing which version found each one, and scored them with P@10, nDCG@10 and MRR, so we can see which rules really help.</div>
-  <div class="warn"><b>Status:</b> the grading hasn't been done yet, so slide 20 says “Not judged yet” for freshness and nicknames. About 909 articles need a grade, roughly 181 per person (about 1.5 hours each). Steps: <code>python eval/pool.py</code> → each person grades their 8 questions in <code>eval/judgments.csv</code> → <code>python eval/evaluate.py</code>.</div>
+  <div class="kicker">Eang Haysan · slides 20–24 · 2 min 10 s</div>
+  <h2>Testing, results, next steps and closing</h2>
+  <div class="say"><small>Your part in short</small>We wrote 40 searches real fans would type, and tested all of them on 7 versions. GGSearch beat plain BM25 overall, 0.79 against 0.61. The biggest gains were on nickname questions (0.76 against 0.52) and “latest” questions (0.83 against 0.07). These are nDCG@10 scores, where 1 is perfect.</div>
+  <div class="warn"><b>Know this before you present:</b> the results were graded by an AI (Claude), not by us, and about half were graded from excerpts, not full articles. We haven't checked the grades yet. If someone asks how they were graded, tell the truth.
+    <details><summary>How to replace them with your own grades</summary><div>
+      <p>Claude graded all 40 questions: 909 articles. <code>grade.py</code> only covers the 18 nickname and “latest” questions (439 articles), so scores from your own grades will cover those 18, not all 40.</p><p>Quicker: run <code>python eval/check.py</code>. Each person grades 10 articles from those 18 questions, then <code>python eval/check.py --compare</code> shows how often you agree with the AI.</p>
+      <ol><li>Run <code>python eval/grade.py --port 5055</code></li><li>Run <code>python eval/merge_grades.py</code></li><li>Run <code>python eval/evaluate.py</code></li><li>Update slides 20, 22 and 23, and the script.</li></ol></div></details>
+  </div>
   <div class="two">
     <div>
-      <h3 style="margin-top:0">How it works (<code>eval/</code>)</h3>
-      <ol class="steps">
-        <li><b>40 questions</b> in <code>questions.tsv</code>, tagged by what they test: 15 use a nickname, 5 ask for something recent, 5 have ambiguous names (Liquid, Falcons), 3 are stories several sites covered.</li>
-        <li><b>Pooling:</b> <code>pool.py</code> merges the top 10 of all 7 versions for each question and sorts them by title, so a judge can't tell which version found what.</li>
-        <li><b>Grades:</b> 2 = answers the question, 1 = related but doesn't answer it, 0 = not useful. Judge the article, not the headline. For “latest” questions, compare with the newest data. When unsure, pick the lower grade.</li>
-        <li><b>Scores:</b> <code>evaluate.py</code> computes the metrics per version, overall and per tag. The notebook adds charts and a paired t-test against plain BM25.</li>
-        <li><b>The research questions:</b> freshness = <code>bm25</code> vs <code>fresh</code> vs <code>fresh_always</code> on the 5 recent questions. Nicknames = <code>bm25</code> vs <code>alias</code> on the 15 nickname questions. Same story = 2.4% plus the story check.</li>
-      </ol>
-      <h3>Slide 22: four limits and what we'd do next</h3>
-      <ul class="flow">
-        <li><b>1</b><span>Not live: crawl new articles on a schedule</span></li>
-        <li><b>2</b><span>Exact words only: try semantic search, which compares meaning</span></li>
-        <li><b>3</b><span>English only: add Khmer sites that allow crawling (needs a Khmer word splitter, since Khmer has no spaces)</span></li>
-        <li><b>4</b><span>Graded by our own team: ask other fans to grade too</span></li>
-      </ul>
-      <p style="margin-top:14px">Slide 23: thank the lecturer and the class, invite questions, and leave the QR code up.</p>
+      <article class="slide"><h3><span class="n">20</span>How we test it</h3>
+        <p class="point">Our team designed the test. The results of all 7 versions were graded by an AI (Claude), without showing which version found what.</p>
+        <ol>
+          <li><b>Write questions:</b> 40 searches real fans would type. All 40 are tested.</li>
+          <li><b>Mix the results:</b> take the top 10 from all 7 versions and merge them, so the grading can't favour one version. This is called <i>pooling</i>.</li>
+          <li><b>Grade each article with AI (Claude):</b> 2 = answers the question, 1 = related, 0 = not useful.</li>
+          <li><b>Calculate the scores</b> for each version.</li>
+        </ol>
+        <p><b>Short answers to the research questions:</b></p>
+        <ul>
+          <li>Freshness helps “latest” searches.</li>
+          <li>Nicknames help a little.</li>
+          <li>2.4% of articles share a story.</li>
+        </ul>
+        <details><summary>More detail: the 40 questions</summary><div><p>They're in <code>questions.tsv</code>, tagged by what they test. For example:</p><ul><li>15 use a nickname.</li><li>5 ask for something recent.</li><li>5 have ambiguous names (Liquid, Falcons).</li><li>3 are stories several sites covered.</li></ul></div></details>
+        <details><summary>More detail: grading rules</summary><div><ul><li>Judge the article, not the headline.</li><li>For “latest” questions, compare with the newest data.</li><li>When unsure, pick the lower grade.</li><li><code>pool.py</code> sorts the merged results by title, to hide which version found them.</li></ul></div></details>
+        <details><summary>More detail: which versions we compare</summary><div><ul><li><b>Freshness:</b> <code>bm25</code>, <code>fresh</code> and <code>fresh_always</code>, on all 40 questions and on the 5 recent ones.</li><li><b>Nicknames:</b> <code>bm25</code> and <code>alias</code>, on all 40 questions and on the 15 nickname ones.</li><li><b>Same story:</b> the 2.4% figure plus the story check.</li></ul><p><code>evaluate.py</code> calculates the scores, overall and per tag. The notebook adds charts and a paired t-test against plain BM25.</p></div></details>
+      </article>
+      <article class="slide"><h3><span class="n">21</span>What the three scores mean</h3>
+        <p class="point">The example uses made-up grades for ten results, from first to last:</p>
+        <div class="formula">0 2 1 0 2 0 0 1 0 0</div>
+        <ul>
+          <li><b>P@10 = 0.40.</b> How many of the top 10 are useful? 4 of 10. It ignores the order.</li>
+          <li><b>MRR = 0.50.</b> How high is the first useful result? It's 2nd, so 1 ÷ 2. We average this over all questions.</li>
+          <li><b>nDCG@10 = 0.66.</b> Are the best results at the top? A perfect order scores 1.</li>
+        </ul>
+        <details><summary>More detail: the nDCG formula</summary><div><div class="formula">DCG = Σ (2^grade − 1) ÷ log2(rank + 1)<br>nDCG = DCG ÷ best possible DCG</div><p>A grade of 2 counts more than a 1, and the top counts more than the bottom.</p></div></details>
+      </article>
+      <article class="slide"><h3><span class="n">22</span>What we found</h3>
+        <p class="point">GGSearch beat plain BM25 overall: better on 29 questions, worse on 7 and the same on 4.</p>
+        <div class="scroll"><table>
+          <thead><tr><th scope="col">nDCG@10</th><th scope="col">Plain BM25</th><th scope="col">GGSearch</th></tr></thead>
+          <tbody><tr><th scope="row">All 40 questions</th><td>0.61</td><td><b>0.79</b></td></tr>
+          <tr><th scope="row">15 nickname questions</th><td>0.52</td><td><b>0.76</b></td></tr>
+          <tr><th scope="row">5 “latest” questions</th><td>0.07</td><td><b>0.83</b></td></tr></tbody>
+        </table></div>
+        <ul>
+          <li><b>Nicknames alone</b> help a little: 0.61 → 0.65 over all 40. 22 questions got better, 10 got worse.</li>
+          <li><b>Freshness alone</b> helps “latest” questions a lot: 0.07 → 0.58.</li>
+          <li><b>Freshness on every search</b> makes results worse: 0.61 → 0.51 over all 40, and 30 of 40 got worse. That's why it only runs when a search sounds recent.</li>
+        </ul>
+        <details><summary>More detail: t-test results</summary><div><p>GGSearch against plain BM25, all 40 questions: p &lt; 0.001. Nickname questions: p = 0.009. “Latest” questions: p &lt; 0.001. A small p means the difference is unlikely to be chance.</p><p>Nicknames alone, all 40 questions: p = 0.012. Freshness on “latest” searches only: p = 0.055, so not quite significant over all 40.</p><p>The nickname and “latest” questions are part of the 40. Two questions are in both groups, so together they make 18. On the other 22 the gain is smaller: 0.75 → 0.81.</p></div></details>
+      </article>
+      <article class="slide"><h3><span class="n">23</span>What we would improve next</h3>
+        <p class="point">Four limits, each with a next step:</p>
+        <div class="scroll"><table>
+          <thead><tr><th scope="col">Limit</th><th scope="col">What we'd do next</th></tr></thead>
+          <tbody>
+          <tr><td>Not live, and most Dota 2 articles stop in 2024</td><td>Crawl new articles on a schedule</td></tr>
+          <tr><td>Matches exact words only</td><td>Try semantic search, which compares meaning</td></tr>
+          <tr><td>English only</td><td>Add Khmer sites that allow crawling</td></tr>
+          <tr><td>Small test: only 40 questions, graded by AI</td><td>Ask real fans to grade, and compare</td></tr></tbody>
+        </table></div>
+        <details><summary>More detail: why Khmer needs extra work</summary><div><p>Khmer doesn't put spaces between words, so we'd need a Khmer word splitter.</p></div></details>
+      </article>
+      <article class="slide"><h3><span class="n">24</span>Thank you</h3>
+        <p>Thank the lecturer and the class, invite questions, and leave the QR code on screen.</p>
+      </article>
     </div>
     <div class="panel">
-      <h3 style="margin-top:0">Slide 21: the three scores</h3>
-      <p class="mono" style="font-size:15px">grades: 0 2 1 0 2 0 0 1 0 0</p>
+      <h3 class="first">Numbers to know</h3>
+      <p class="sub">nDCG@10, GGSearch against plain BM25</p>
       <div class="nums">
-        <div><b>0.40</b><span>P@10: useful results in the top 10 (4 ÷ 10). Ignores order.</span></div>
-        <div><b>0.50</b><span>MRR: 1 ÷ rank of the first useful one (2nd → ½), averaged over questions</span></div>
-        <div><b>0.66</b><span>nDCG@10: rewards grade 2 over 1 and the top over the bottom; perfect = 1</span></div>
+        <div><b>0.79</b><span>against 0.61 on all 40 questions</span></div>
+        <div><b>0.76</b><span>against 0.52 on nickname questions</span></div>
+        <div><b>0.83</b><span>against 0.07 on “latest” questions</span></div>
+        <div><b>29 of 40</b><span>questions got better, 7 got worse</span></div>
       </div>
-      <div class="formula">DCG = Σ (2^grade − 1) ÷ log2(rank + 1), nDCG = DCG ÷ best possible DCG</div>
       <h3>Questions you may get</h3>
-      <details><summary>You're fans grading your own system. Isn't that biased?</summary><div><p>It's a real limit, and slide 22 says so. Judges never see which version found a result, and we wrote judging rules before grading. Next step: outside fans grade too.</p></div></details>
-      <details><summary>What does pooling miss?</summary><div><p>An article none of the 7 versions found is never graded. That favours our versions over an outside system, but it's fair between our own versions, which is the comparison we make.</p></div></details>
-      <details><summary>Are 5 “recent” questions enough?</summary><div><p>Enough to see a direction, too few for strong claims. The overall results use all 40, and the t-test tells us whether a difference could be chance.</p></div></details>
-      <details><summary>Why nDCG and not just precision?</summary><div><p>Precision treats a perfect answer and a loosely related one the same and ignores rank. nDCG uses both.</p></div></details>
-      <p class="files" style="margin-top:12px">Code: <code>eval/questions.tsv</code>, <code>eval/pool.py</code>, <code>eval/evaluate.py</code>, <code>eval/README.md</code></p>
+      <details><summary>Who graded the results?</summary><div><p>An AI (Claude) graded them, using our written rules and without showing which version found each result. About half were graded from excerpts, not the full article.</p><p>We haven't checked the grades yet. Next, we'd grade some of the same results ourselves and report how often we agree.</p></div></details>
+      <details><summary>Isn't the “latest” result guaranteed?</summary><div><p>Partly. On “latest” questions our rules give newer articles higher grades, and freshness moves newer articles up. But an article must also be on topic to get a 2.</p></div></details>
+      <details><summary>Is GGSearch always better?</summary><div><p>No. It did worse than plain BM25 on 7 of the 40 questions. The biggest drops:</p><ul><li>“RRQ roster change”: 0.54 against 0.66</li><li>“Xtreme Gaming NothingToSay”: 0.73 against 0.78</li><li>“who won MSC 2025”: 0.81 against 0.86</li></ul><p>Both versions scored 0 on “MPL PH Season 15 playoffs”, because they mostly show other seasons.</p><p>We also haven't proven that the title boost and game hint help on their own.</p></div></details>
+      <details><summary>What does pooling miss?</summary><div><p>If none of our 7 versions found an article, it's never graded. That would be unfair to an outside system, but it's fair between our own versions, and that's what we compare.</p></div></details>
+      <details><summary>Are 5 “recent” questions enough?</summary><div><p>Enough to see a direction, but too few for strong claims. The t-test tells us whether a difference could be chance, but with 5 questions it can miss a real one.</p><p>That is why we also give the score over all 40 questions.</p></div></details>
+      <details><summary>Why nDCG and not just precision?</summary><div><p>Precision ignores order, and it treats a perfect answer the same as a loosely related one. nDCG looks at both.</p></div></details>
+      <p class="files">Code: <code>eval/questions.tsv</code>, <code>eval/pool.py</code>, <code>eval/evaluate.py</code>, <code>eval/README.md</code></p>
     </div>
   </div>
 </div></section>
@@ -455,16 +739,16 @@ footer{color:var(--soft);font-size:14px}
 <section class="band" id="anyone"><div class="wrap">
   <div class="kicker">Everyone should know these</div>
   <h2>Questions anyone might get</h2>
-  <div class="two">
+  <div class="two even">
     <div>
-      <details><summary>What did you build yourselves, and what is a library?</summary><div><p>We wrote the cleaning, tokenizer, nickname list, inverted index, BM25, the four ranking rules, story grouping and the evaluation scripts. Libraries: Scrapy (crawling), lxml (HTML), datasketch (MinHash/LSH), numpy, Flask, and scipy for the t-test.</p></div></details>
-      <details><summary>What's the main weakness?</summary><div><p>It's keyword search, so different wording can be missed. Next we'd try semantic search. Also: not live, English only, graded by our own team.</p></div></details>
-      <details><summary>What changed from the proposal?</summary><div><p>Two sites replaced (Cloudflare blocking), no Liquipedia (terms of use), no “2024 onwards” limit (ONE Esports stopped in mid-2025), and much less repeated news than expected (2.4%).</p></div></details>
+      <details><summary>What did you build yourselves, and what is a library?</summary><div><p><b>We wrote:</b> the cleaning, tokenizer, nickname list, inverted index, BM25, the four ranking rules, story grouping and the evaluation scripts.</p><p><b>Libraries:</b> Scrapy (crawling), lxml (HTML), datasketch (MinHash/LSH), numpy, Flask, and scipy (t-test).</p></div></details>
+      <details><summary>What's the main weakness?</summary><div><p>It's keyword search, so it can miss articles that use different words. Next we'd try semantic search.</p><p>Also: it's not live, has few recent Dota 2 articles, is English only, and the test is small (40 questions, graded by AI).</p></div></details>
+      <details><summary>What changed from the proposal?</summary><div><ul><li>We replaced two sites, because Cloudflare blocked us.</li><li>We didn't use Liquipedia, because of its terms of use.</li><li>We dropped the “2024 onwards” limit, because ONE Esports stopped in mid-2025.</li><li>We found much less repeated news than expected (2.4%).</li></ul></div></details>
     </div>
     <div>
-      <details><summary>How fast is a search?</summary><div><p>About 6–14 milliseconds, because everything is in memory and a search only opens the posting lists for its own words.</p></div></details>
-      <details><summary>Where is it hosted?</summary><div><p>ggsearch.vercel.app on Vercel's free plan. After a new crawl we rebuild the index, run <code>scripts/build_vercel.py</code> and deploy again.</p></div></details>
-      <details><summary>Who should answer a question?</summary><div><p>Whoever presented that part. If a question covers two parts, the first person answers and the second adds one sentence.</p></div></details>
+      <details><summary>How fast is a search?</summary><div><p>About 6–14 milliseconds. Everything is in memory, and a search only opens the lists for its own words.</p></div></details>
+      <details><summary>Where is it hosted?</summary><div><p>At ggsearch.vercel.app, on Vercel's free plan. After a new crawl we rebuild the index, run <code>scripts/build_vercel.py</code> and deploy again.</p></div></details>
+      <details><summary>Who should answer a question?</summary><div><p>Whoever presented that part. If it covers two parts, the first person answers and the second adds one sentence.</p></div></details>
     </div>
   </div>
 </div></section>
@@ -473,19 +757,21 @@ footer{color:var(--soft);font-size:14px}
 <section class="band" id="glossary"><div class="wrap">
   <div class="kicker">Words from the slides</div>
   <h2>Glossary</h2>
-  <dl class="gl" id="gl"></dl>
+  <dl class="gl" id="gl"><dt>Crawler / spider</dt><dd>A program that downloads web pages. In Scrapy, each spider knows how to walk one kind of site.</dd><dt>robots.txt</dt><dd>A file where a site says which pages robots may visit. Our crawler obeys it.</dd><dt>Tokenizing</dt><dd>Cutting text into words (tokens). Articles and searches go through the same steps so their words match.</dd><dt>Stopword</dt><dd>A very common word (the, for, is) that is dropped because it says nothing about the topic. Our list has 70.</dd><dt>Stemming</dt><dd>Cutting words to a root (falcons → falcon). We don't use it because it damages names.</dd><dt>Inverted index</dt><dd>For each word, the list of articles that contain it and how often. Like the index at the back of a book.</dd><dt>Posting list</dt><dd>That list for one word: article numbers plus counts.</dd><dt>tf</dt><dd>Term frequency: how many times a word appears in one article.</dd><dt>df / IDF</dt><dd>Document frequency: how many articles contain the word. IDF (inverse document frequency) is high for rare words, so they count more.</dd><dt>BM25</dt><dd>The standard keyword ranking formula: IDF × a tf part that levels off × a length correction. Our baseline.</dd><dt>k1, b</dt><dd>BM25 settings. k1 = 1.2 controls how fast repeats stop helping; b = 0.75 controls how much long articles are penalised.</dd><dt>Query expansion</dt><dd>Making a search match more ways of writing the same thing. Our nickname list does this for teams and tournaments.</dd><dt>Exponential decay</dt><dd>A boost that halves every fixed period. Our freshness boost halves every 365 days.</dd><dt>Shingle</dt><dd>An overlapping piece of text, here 5 words in a row, used to compare two articles.</dd><dt>Jaccard similarity</dt><dd>Shared items ÷ all items of two sets. 1 = identical, 0 = nothing shared.</dd><dt>MinHash</dt><dd>A short code for a set, made so that two codes agree about as often as the sets overlap (Jaccard).</dd><dt>LSH</dt><dd>Locality-sensitive hashing: puts similar MinHash codes in the same bucket, so only likely pairs are compared.</dd><dt>Pooling</dt><dd>Grading only the results some version found: the top 10 of all 7 versions, merged.</dd><dt>P@10</dt><dd>Precision at 10: share of the top 10 that are useful.</dd><dt>MRR</dt><dd>Mean reciprocal rank: 1 ÷ position of the first useful result, averaged over questions.</dd><dt>nDCG@10</dt><dd>Normalised discounted cumulative gain: rewards better grades and higher positions, scaled so a perfect order = 1.</dd><dt>Paired t-test</dt><dd>Checks whether one version beats another on the same questions by more than chance would explain.</dd></dl>
 </div></section>
 
 </main>
 
-<dialog id="sc" aria-labelledby="scTitle">
+<div id="script" class="sheet" role="dialog" aria-modal="true" aria-labelledby="scTitle"><a class="sheet-bg" href="#_" tabindex="-1" aria-hidden="true"></a>
+ <div class="sheet-box" id="sc"><input type="radio" name="fs" id="fs15" class="vh fsr" value="15" aria-label="Text size 15"><input type="radio" name="fs" id="fs17" class="vh fsr" value="17" aria-label="Text size 17"><input type="radio" name="fs" id="fs19" class="vh fsr" value="19" aria-label="Text size 19" checked=""><input type="radio" name="fs" id="fs21" class="vh fsr" value="21" aria-label="Text size 21"><input type="radio" name="fs" id="fs23" class="vh fsr" value="23" aria-label="Text size 23"><input type="radio" name="fs" id="fs25" class="vh fsr" value="25" aria-label="Text size 25">
   <div class="sh">
-    <div class="row"><h2 id="scTitle">Slide script</h2><div class="fsz" role="group" aria-label="Text size"><button class="nbtn" type="button" id="fsDown" aria-label="Smaller text">A−</button><button class="nbtn" type="button" id="fsUp" aria-label="Bigger text">A+</button></div><button class="nbtn" type="button" id="scCopy"><span>Copy</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button><button class="nbtn" type="button" id="scClose" aria-label="Close the script" autofocus><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-    <p id="scSub">What each person says, slide by slide. Say it in your own words; the times add up to 12 minutes.</p>
-    <div class="who-f" id="scWho" role="group" aria-label="Show the script for"></div>
+    <div class="row"><h2 id="scTitle">Slide script</h2><div class="fsz" role="group" aria-label="Text size"><label class="nbtn dn" for="fs15" aria-label="Smaller text">A−</label><label class="nbtn dn" for="fs17" aria-label="Smaller text">A−</label><label class="nbtn dn" for="fs19" aria-label="Smaller text">A−</label><label class="nbtn dn" for="fs21" aria-label="Smaller text">A−</label><label class="nbtn dn" for="fs23" aria-label="Smaller text">A−</label><span class="nbtn off dn0" aria-hidden="true">A−</span><label class="nbtn up" for="fs17" aria-label="Bigger text">A+</label><label class="nbtn up" for="fs19" aria-label="Bigger text">A+</label><label class="nbtn up" for="fs21" aria-label="Bigger text">A+</label><label class="nbtn up" for="fs23" aria-label="Bigger text">A+</label><label class="nbtn up" for="fs25" aria-label="Bigger text">A+</label><span class="nbtn off up0" aria-hidden="true">A+</span></div><button class="nbtn" type="button" id="scCopy"><span>Copy all</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="11" height="11" rx="2"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg></button><a class="nbtn" href="#_" id="scClose" aria-label="Close the script"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg></a></div>
+    <p id="scSub">What each person says, slide by slide. Tap a name to jump to that part. Say it in your own words; the times add up to about 12 min 40 s.</p>
   </div>
-  <div class="sb" id="scList"></div>
-</dialog>
+  <nav class="who-f" id="scWho" aria-label="Jump to a presenter"><a href="#s-sao" data-w="sao" style="--who:#4f46e5" class=""><i></i>Sao</a><a href="#s-soun" data-w="soun" style="--who:#c2185b"><i></i>Soun</a><a href="#s-kong" data-w="kong" style="--who:#d92b2b"><i></i>Kong</a><a href="#s-hong" data-w="hong" style="--who:#1a7f99"><i></i>Hong</a><a href="#s-eang" data-w="eang" style="--who:#6b7280" class=""><i></i>Eang</a></nav>
+  <div class="sb" id="scList"><section class="ps-wrap" id="s-sao" data-w="sao" style="--who:#4f46e5"><div class="ps"><h3>Sao Sethavathanak<small>Slides 1–7 · about 3 min 10 s</small></h3><button class="nbtn pcopy" type="button" data-w="sao"><span>Copy Sao's part</span></button></div><article class="sl-card" style="--who:#4f46e5"><div class="hd"><span class="no">1</span><span class="tt">Title</span><span class="meta">15 s</span></div><p class="tx"><span>Good morning.</span><span>We're Team 4, and this is GGSearch, a search engine for esports news about Mobile Legends, Dota 2 and Valorant.</span><span>It's live, so you can open ggsearch.vercel.app on your phone and follow along.</span></p></article><article class="sl-card" style="--who:#4f46e5"><div class="hd"><span class="no">2</span><span class="tt">Team 4</span><span class="meta">25 s</span></div><p class="tx"><span>There are five of us, and each person built one part.</span><span>I'm Sethavathanak: I did the crawling and kept us on track.</span><span>Layeang cleaned the data and grouped the stories.</span><span>Sokhunmony built the index and the nickname list.</span><span>Visal did the ranking and the search page.</span><span>And Haysan did the testing and the write-up.</span></p></article><article class="sl-card" style="--who:#4f46e5"><div class="hd"><span class="no">3</span><span class="tt">Contents</span><span class="meta">10 s</span></div><p class="tx"><span>We'll cover the problem, how we collect and index the news, how we rank it, how we find the same story, a live demo, and how we test it.</span></p></article><article class="sl-card" style="--who:#4f46e5"><div class="hd"><span class="no">4</span><span class="tt">Why searching for esports news is hard</span><span class="meta">40 s</span></div><p class="tx"><span>Quick question: how do you check who won last night?</span><span>Most of us jump between news sites, wikis and Facebook.</span><span>And a normal keyword search gets three things wrong.</span><span>Search “latest Dota 2 roster changes” and old articles come first, because it doesn't know “latest” means new.</span><span>Fans type “RRQ”, but many articles write the full name, Rex Regum Qeon.</span><span>And “Team Liquid” plays both Dota 2 and Valorant, so news about the wrong game can come up.</span><span>We designed our ranking around these three problems.</span></p></article><article class="sl-card" style="--who:#4f46e5"><div class="hd"><span class="no">5</span><span class="tt">Our research questions</span><span class="meta">35 s</span></div><p class="tx"><span>We didn't only want a working website.</span><span>We wanted to measure three things.</span><span>One, freshness: do people get better results when newer articles rank higher?</span><span>Two, nicknames: does knowing that RRQ is Rex Regum Qeon help find the right articles?</span><span>Three, the same story: how much news is repeated across sites, and does grouping it help?</span><span>The first two compare our ranking with plain BM25, and we come back to all three at the end.</span></p></article><article class="sl-card" style="--who:#4f46e5"><div class="hd"><span class="no">6</span><span class="tt">What we built</span><span class="meta">20 s</span></div><p class="tx"><span>What we built: a website that searches 13,858 articles from four sites, ONE Esports, GosuGamers, VLR.gg and Tiebreaker Times, from 2019 to December 2026.</span><span>That's well over the 8,000 we promised.</span><span>It's a snapshot, not live news, and most of our Dota 2 articles are from 2024 or earlier.</span></p></article><article class="sl-card" style="--who:#4f46e5"><div class="hd"><span class="no">7</span><span class="tt">System architecture</span><span class="meta">45 s</span></div><p class="tx"><span>The top half runs once, on our computer.</span><span>We crawl the four sites with Scrapy, politely: we follow robots.txt, send one request at a time and wait about two seconds between requests.</span><span>Then we clean the pages, group the stories and build the index.</span><span>That gives us two files.</span><span>The bottom half is the live site: your search goes to our Flask app, and our engine ranks articles from those two files in memory.</span><span>No database, so it's simple and cheap.</span><span>The trade-off: new articles only appear after we crawl again.</span></p><div class="handoff"><small>Hand over to the next speaker</small>“Now Sokhunmony will explain how we make the text searchable.”</div></article></section><section class="ps-wrap" id="s-soun" data-w="soun" style="--who:#c2185b"><div class="ps"><h3>Soun Sokhunmony<small>Slides 8–11 · about 2 min</small></h3><button class="nbtn pcopy" type="button" data-w="soun"><span>Copy Soun's part</span></button></div><article class="sl-card" style="--who:#c2185b"><div class="hd"><span class="no">8</span><span class="tt">Turning text into words</span><span class="meta">25 s</span></div><p class="tx"><span>Articles and searches go through the same steps, so their words can match.</span><span>We lowercase, remove accents and split into words.</span><span>We drop very common words like “the”.</span><span>Team names become one short form, so Rex Regum Qeon becomes “rrq”.</span><span>Version numbers like 7.39 stay whole.</span><span>And no stemming, because it would turn Falcons into falcon.</span></p></article><article class="sl-card" style="--who:#c2185b"><div class="hd"><span class="no">9</span><span class="tt">The inverted index</span><span class="meta">30 s</span></div><p class="tx"><span>Next, the inverted index.</span><span>It works like the index at the back of a book: look up a word and get every article that uses it.</span><span>For example, “rrq” appears in 922 articles, and 10 times in this one.</span><span>Without an index we'd read all 13,858 articles for every search.</span><span>With it, we only open the lists for the words you typed.</span><span>We wrote it ourselves, with no search library.</span></p></article><article class="sl-card" style="--who:#c2185b"><div class="hd"><span class="no">10</span><span class="tt">Ranking with BM25</span><span class="meta">35 s</span></div><p class="tx"><span>To rank the articles we use BM25, the standard formula for keyword search.</span><span>It's our baseline.</span><span>Each word in the search gives an article a score, and the scores add up.</span><span>Three things matter. tf: more uses of a word give a higher score, but each extra use adds less.</span><span>IDF: a rare word like “rrq” is worth more than a common one like “roster”.</span><span>And length: long articles repeat words naturally, so they're scored a bit lower.</span></p></article><article class="sl-card" style="--who:#c2185b"><div class="hd"><span class="no">11</span><span class="tt">BM25 on a real article</span><span class="meta">30 s</span></div><p class="tx"><span>These are real numbers from our index for the search “rrq roster”.</span><span>The top article is about RRQ Hoshi's MPL roster.</span><span>“rrq” scores 5.46 and “roster” 2.24, so the total is 7.70. rrq gives more than twice as much, mainly because it's in far fewer articles: 922 against 4,381.</span></p><div class="handoff"><small>Hand over to the next speaker</small>“BM25 only compares words, so Visal will show what we added on top.”</div></article></section><section class="ps-wrap" id="s-kong" data-w="kong" style="--who:#d92b2b"><div class="ps"><h3>Kong Visal<small>Slides 12–15 · about 2 min</small></h3><button class="nbtn pcopy" type="button" data-w="kong"><span>Copy Kong's part</span></button></div><article class="sl-card" style="--who:#d92b2b"><div class="hd"><span class="no">12</span><span class="tt">What we added to BM25</span><span class="meta">30 s</span></div><p class="tx"><span>BM25 only compares words, so we added four rules that understand esports.</span><span>Nicknames: RRQ also finds Rex Regum Qeon.</span><span>Title boost: a match in the headline counts more.</span><span>Freshness: words like “latest” move newer articles up, and other searches aren't affected.</span><span>And game hint: if a search is clearly about one game, other games move down.</span><span>Each rule can be switched off, so we can test whether it helps.</span></p></article><article class="sl-card" style="--who:#d92b2b"><div class="hd"><span class="no">13</span><span class="tt">Nicknames: one name for each team</span><span class="meta">25 s</span></div><p class="tx"><span>We wrote a list of 36 teams and tournaments, and both names become the same word.</span><span>When a fan types only the short name, RRQ goes from 826 to 922 matching articles, PRX from 206 to 681, and TI from 961 to 2,842.</span><span>But more matches doesn't automatically mean better results.</span><span>That's what our testing checks.</span></p></article><article class="sl-card" style="--who:#d92b2b"><div class="hd"><span class="no">14</span><span class="tt">Freshness: newer articles move up</span><span class="meta">30 s</span></div><p class="tx"><span>Freshness only switches on when a search sounds recent, with words like “latest”, “today” or “this week”.</span><span>A brand-new article gets three times its score, a one-year-old one twice, and the boost keeps halving every year, so old articles are never removed.</span><span>We also take “latest” out of the search, because it says when, not what.</span><span>“Who won TI11” gets no boost, because the answer is from 2022.</span></p></article><article class="sl-card" style="--who:#d92b2b"><div class="hd"><span class="no">15</span><span class="tt">What happens during a search</span><span class="meta">35 s</span></div><p class="tx"><span>Here's one search from start to finish: “latest dota 2 roster changes”.</span><span>On top, the normal words go to the index, and BM25 scores the text and the title.</span><span>Below, the engine finds clues: “latest” turns on freshness, and “dota” tells us the game.</span><span>Both meet in the final score.</span><span>Then we filter, sort and show one article per story.</span><span>Top ten out of 10,733 matches, in about 14 milliseconds.</span></p><div class="handoff"><small>Hand over to the next speaker</small>“Now Layeang will show how we find the same story.”</div></article></section><section class="ps-wrap" id="s-hong" data-w="hong" style="--who:#1a7f99"><div class="ps"><h3>Hong Layeang<small>Slides 16–19 · about 3 min 20 s</small></h3><button class="nbtn pcopy" type="button" data-w="hong"><span>Copy Hong's part</span></button></div><article class="sl-card" style="--who:#1a7f99"><div class="hd"><span class="no">16</span><span class="tt">How we find the same story</span><span class="meta">30 s</span></div><p class="tx"><span>Different sites often report the same news, so we link those articles, with two methods.</span><span>For copied text, MinHash and LSH find near-identical articles without comparing all 96 million pairs.</span><span>For rewritten text, we compare the key words of articles about the same game, from different sites, within two days.</span><span>This real pair shares 53 of 148 key words: a Jaccard score of 0.36.</span><span>Our limit is 0.25, so it's the same story.</span></p></article><article class="sl-card" style="--who:#1a7f99"><div class="hd"><span class="no">17</span><span class="tt">How often sites report the same story</span><span class="meta">30 s</span></div><p class="tx"><span>So how often does it happen?</span><span>Only 2.4% of articles share a story with another one: 335 out of 13,858.</span><span>We expected much more.</span><span>Almost every group came from the key-word method, because sites rewrite news instead of copying it.</span><span>The picture is a real group: one story from three sites.</span><span>We haven't checked the groups' accuracy by hand yet.</span></p></article><article class="sl-card" style="--who:#1a7f99"><div class="hd"><span class="no">18</span><span class="tt">“latest dota 2 roster changes”</span><span class="meta">20 s</span></div><p class="tx"><span>Here's the ranking on a real search.</span><span>Plain BM25 has only one result from 2024 or later in its top ten.</span><span>GGSearch has seven, because it notices “latest”.</span><span>Nothing is from 2026, because we have only one Dota 2 article from that year.</span><span>This shows the feature working.</span><span>Whether it really helps is what our testing measures.</span></p></article><article class="sl-card" style="--who:#1a7f99"><div class="hd"><span class="no">19</span><span class="tt">Live demo</span><span class="meta">2 min</span></div><ol><li><span class="do">Open ggsearch.vercel.app.</span>Let me show you the live site.</li><li><span class="do">Search: latest Valorant roster moves.</span>See the two small lines under the result count? The site tells you what it did: this sounds recent, so newer articles rank higher, and it looks like a Valorant question, so other games rank lower.</li><li><span class="do">Click “compare with plain BM25”.</span>This is plain BM25 for the same search. Look at the dates: mostly 2020 to 2022. On GGSearch, all ten were from 2025 or 2026.</li><li><span class="do">Search: PRX roster.</span>Now a nickname. I typed PRX, and these articles only say Paper Rex, but they still match.</li><li><span class="do">Open a story page, or choose a game in the filter.</span>And here's one story from several sites, grouped together, like on my last slides.</li></ol><p class="sc-note"><b>Backup:</b> If the internet fails, stay on slide 19 and explain the screenshot. It shows the Dota 2 search from slide 18: the two lines under the result count are the site explaining which rules it used.</p><div class="handoff"><small>Hand over to the next speaker</small>“That's GGSearch live. Now Haysan will explain how we test whether it's better.”</div></article></section><section class="ps-wrap" id="s-eang" data-w="eang" style="--who:#6b7280"><div class="ps"><h3>Eang Haysan<small>Slides 20–24 · about 2 min 10 s</small></h3><button class="nbtn pcopy" type="button" data-w="eang"><span>Copy Eang's part</span></button></div><article class="sl-card" style="--who:#6b7280"><div class="hd"><span class="no">20</span><span class="tt">How we test it</span><span class="meta">40 s</span></div><p class="tx"><span>So how do we know if it's better?</span><span>We wrote 40 questions that real fans would search, like “who won TI11”.</span><span>We took the top ten results of all seven versions and mixed them, so the grading couldn't favour one version.</span><span>We designed the test, and an AI, Claude, graded each result 0, 1 or 2.</span><span>That's 909 results.</span><span>The short answers: freshness helps “latest” searches, nicknames help a little, and 2.4% of articles share a story.</span></p></article><article class="sl-card" style="--who:#6b7280"><div class="hd"><span class="no">21</span><span class="tt">What the three scores mean</span><span class="meta">25 s</span></div><p class="tx"><span>Here's what the scores mean, with made-up grades.</span><span>P@10: how many of the top ten are useful.</span><span>Here four, so 0.40.</span><span>MRR: how high the first useful result is.</span><span>Second place, so one half. nDCG: are the best results at the top?</span><span>A perfect order scores 1, and this one scores 0.66.</span></p></article><article class="sl-card" style="--who:#6b7280"><div class="hd"><span class="no">22</span><span class="tt">What we found</span><span class="meta">40 s</span></div><p class="tx"><span>Here are the results.</span><span>Grey is plain BM25.</span><span>Over all 40 questions, GGSearch scores 0.79, against 0.61.</span><span>The biggest gains are on nickname questions, 0.76 against 0.52, and on “latest” questions, 0.83 against 0.07.</span><span>Freshness helps “latest” searches, but it makes results worse when it's always on, so we only use it when a search sounds recent.</span><span>GGSearch isn't always better: it did worse on 7 of the 40, like “RRQ roster change”.</span><span>The grades came from an AI and we haven't checked them yet, so we see this as an early result.</span></p></article><article class="sl-card" style="--who:#6b7280"><div class="hd"><span class="no">23</span><span class="tt">What we would improve next</span><span class="meta">20 s</span></div><p class="tx"><span>GGSearch works, but it has four limits.</span><span>It's not live, and most Dota 2 articles stop in 2024, so next we'd crawl on a schedule.</span><span>It matches exact words, so we'd try semantic search.</span><span>It's English only, so we'd add Khmer news sites.</span><span>And our test is small, only 40 questions graded by AI, so we'd ask real fans to grade and compare.</span></p></article><article class="sl-card" style="--who:#6b7280"><div class="hd"><span class="no">24</span><span class="tt">Thank you</span><span class="meta">5 s</span></div><p class="tx"><span>Thank you, Mr.</span><span>Natt Korat, and everyone.</span><span>We're happy to take your questions.</span></p></article></section></div>
+ </div>
+</div>
 
 <footer class="band" style="padding-block:28px"><div class="wrap">Numbers come from the project's snapshot of 13,858 articles (December 2026) and the code in the repository. The speaking split is a suggestion: change it if your team prefers.</div></footer>
 
@@ -495,14 +781,12 @@ const $=id=>document.getElementById(id);
 
 /* theme toggle */
 const root=document.documentElement;
-const sun='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
-const moon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>';
-const isDark=()=>root.dataset.theme?root.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;
-const drawTheme=()=>{$('theme').innerHTML=isDark()?sun+'<span>Light</span>':moon+'<span>Dark</span>'};
-$('theme').addEventListener('click',()=>{const t=isDark()?'light':'dark';root.dataset.theme=t;try{localStorage.setItem('gg-theme',t)}catch(e){}drawTheme()});
-matchMedia('(prefers-color-scheme: dark)').addEventListener('change',drawTheme);
-new MutationObserver(drawTheme).observe(root,{attributes:true,attributeFilter:['data-theme']});
-drawTheme();
+const tT=$('themeT'),mq=matchMedia('(prefers-color-scheme: dark)');
+const saved=()=>{try{return localStorage.getItem('gg-theme')}catch(e){return null}};
+const syncTheme=()=>{const t=saved();tT.checked=!!t&&(t==='dark')!==mq.matches;root.dataset.theme=(mq.matches!==tT.checked)?'dark':'light'};
+tT.addEventListener('change',()=>{const t=(mq.matches!==tT.checked)?'dark':'light';root.dataset.theme=t;try{localStorage.setItem('gg-theme',t)}catch(e){}});
+if(mq.addEventListener)mq.addEventListener('change',syncTheme);else if(mq.addListener)mq.addListener(syncTheme);
+syncTheme();
 
 /* presenter cards */
 const parts=[
@@ -510,14 +794,38 @@ const parts=[
  ['soun','Soun Sokhunmony','8–11','Words, the inverted index, BM25',120],
  ['kong','Kong Visal','12–15','Nicknames, freshness, game hint, one search step by step',120],
  ['hong','Hong Layeang','16–19','The same story, the example, live demo',200],
- ['eang','Eang Haysan','20–23','Testing, the three scores, next steps, thank you',90]];
+ ['eang','Eang Haysan','20–24','Testing, the three scores, results, next steps, thank you',130]];
 const fmt=s=>{const m=Math.floor(s/60),r=s%60;return m?(r?`${m} min ${r} s`:`${m} min`):`${r} s`};
 $('parts').innerHTML=parts.map(([id,n,s,t,sec])=>`<a href="#${id}"><span class="sl">Slides ${s}</span><b>${n}</b><span class="tp">${t}</span><span class="tm">${fmt(sec)}</span></a>`).join('');
 
 /* highlight the section in view */
 const links=[...document.querySelectorAll('#links a')];
-const spy=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id))}),{rootMargin:'-40% 0px -55% 0px'});
-document.querySelectorAll('main section[id]').forEach(s=>spy.observe(s));
+/* keep the active chip visible inside a sideways-scrolling row */
+const centerIn=(box,el)=>{try{const b=box.getBoundingClientRect(),r=el.getBoundingClientRect(),left=box.scrollLeft+(r.left-b.left)-(b.width-r.width)/2;if(box.scrollTo)box.scrollTo({left:Math.max(0,left),behavior:'smooth'});else box.scrollLeft=left}catch(e){}};
+/* scrolling up brings the hidden top row back; a tap on a name jumps without bringing it back */
+function autoHide(scroller,setShown){const win=scroller===window,pos=()=>win?scrollY:scroller.scrollTop;let last=pos(),hold=false,t=0,shown=false;
+  const set=v=>{if(v!==shown){shown=v;setShown(v)}};
+  const release=()=>{clearTimeout(t);t=setTimeout(()=>{hold=false;last=pos()},220)};
+  scroller.addEventListener('scroll',()=>{const y=pos();if(hold){release();return}
+    if(y<=2){set(false);last=y;return}
+    if(y<last-8){set(true);last=y}else if(y>last+8){set(false);last=y}},{passive:true});
+  return {hold(){hold=true;set(false);release()},reset(){hold=false;set(false);last=pos()}}}
+/* which section is in view: the last one whose top has passed a line below the bar */
+function spyOn(scroller,getSecs,line,apply){let raf=0;const win=scroller===window;
+  const run=()=>{raf=0;const secs=getSecs();let cur=null;const lim=line();
+    for(const s of secs){if(s.getBoundingClientRect().top<=lim)cur=s;else break}
+    const atEnd=win?(innerHeight+scrollY>=document.documentElement.scrollHeight-4):(scroller.scrollTop+scroller.clientHeight>=scroller.scrollHeight-4);
+    if(atEnd&&secs.length&&(win?scrollY>0:scroller.scrollTop>0))cur=secs[secs.length-1];
+    apply(cur)};
+  const on=()=>{if(!raf)raf=(window.requestAnimationFrame||setTimeout)(run)};
+  scroller.addEventListener('scroll',on,{passive:true});addEventListener('resize',on);run();return run}
+const linkBox=$('links');let curLink='';
+const pageSecs=[...document.querySelectorAll('main section[id]')];
+spyOn(window,()=>pageSecs,()=>document.querySelector('nav.top').getBoundingClientRect().bottom+innerHeight*0.25,s=>{
+  const id=s?s.id:'';if(id===curLink)return;curLink=id;
+  links.forEach(a=>{const on=a.getAttribute('href')==='#'+id;a.classList.toggle('on',on);if(on){a.setAttribute('aria-current','true');centerIn(linkBox,a)}else a.removeAttribute('aria-current')})});
+const navEl=document.querySelector('nav.top'),pageBar=autoHide(window,v=>navEl.classList.toggle('show',v));
+document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(a&&!a.closest('#script')&&a.id!=='scriptBtn'&&a.getAttribute('href').length>2)pageBar.hold()});
 
 /* tokenizer: same rules as ggsearch/text.py and aliases.py */
 const STOP=new Set(`a an and are as at be been being but by did do does for from had has have he her his i if in into is it its me my no not of on or our she so such than that the their them then there these they this those to too very was we were what when where which while who whom why will with would you your`.split(/\s+/));
@@ -559,9 +867,9 @@ const SCRIPT=[
  [1,'Title','sao',15,"Good morning. We're Team 4, and this is GGSearch, a search engine for esports news about Mobile Legends, Dota 2 and Valorant. It's live, so you can open ggsearch.vercel.app on your phone and follow along."],
  [2,'Team 4','sao',25,"There are five of us, and each person built one part. I'm Sethavathanak: I did the crawling and kept us on track. Layeang cleaned the data and grouped the stories. Sokhunmony built the index and the nickname list. Visal did the ranking and the search page. And Haysan did the testing and the write-up."],
  [3,'Contents','sao',10,"We'll cover the problem, how we collect and index the news, how we rank it, how we find the same story, a live demo, and how we test it."],
- [4,'Why searching for esports news is hard','sao',40,"Quick question: how do you check who won last night? Most of us jump between news sites, wikis and Facebook. And a normal keyword search gets three things wrong. Search “latest Dota 2 roster changes” and old articles come first, because it doesn't know “latest” means new. Fans type “RRQ”, but many articles write the full name, Rex Regum Qeon. And “Liquid” is a team, but also an ordinary word. We designed our ranking around these three problems."],
+ [4,'Why searching for esports news is hard','sao',40,"Quick question: how do you check who won last night? Most of us jump between news sites, wikis and Facebook. And a normal keyword search gets three things wrong. Search “latest Dota 2 roster changes” and old articles come first, because it doesn't know “latest” means new. Fans type “RRQ”, but many articles write the full name, Rex Regum Qeon. And “Team Liquid” plays both Dota 2 and Valorant, so news about the wrong game can come up. We designed our ranking around these three problems."],
  [5,'Our research questions','sao',35,"We didn't only want a working website. We wanted to measure three things. One, freshness: do people get better results when newer articles rank higher? Two, nicknames: does knowing that RRQ is Rex Regum Qeon help find the right articles? Three, the same story: how much news is repeated across sites, and does grouping it help? The first two compare our ranking with plain BM25, and we come back to all three at the end."],
- [6,'What we built','sao',20,"What we built: a website that searches 13,858 articles from four sites, ONE Esports, GosuGamers, VLR.gg and Tiebreaker Times, from 2019 to December 2026. That's well over the 8,000 we promised. It's a snapshot: it searches what we crawled, not live news."],
+ [6,'What we built','sao',20,"What we built: a website that searches 13,858 articles from four sites, ONE Esports, GosuGamers, VLR.gg and Tiebreaker Times, from 2019 to December 2026. That's well over the 8,000 we promised. It's a snapshot, not live news, and most of our Dota 2 articles are from 2024 or earlier."],
  [7,'System architecture','sao',45,"The top half runs once, on our computer. We crawl the four sites with Scrapy, politely: we follow robots.txt, send one request at a time and wait about two seconds between requests. Then we clean the pages, group the stories and build the index. That gives us two files. The bottom half is the live site: your search goes to our Flask app, and our engine ranks articles from those two files in memory. No database, so it's simple and cheap. The trade-off: new articles only appear after we crawl again.","Now Sokhunmony will explain how we make the text searchable."],
  [8,'Turning text into words','soun',25,"Articles and searches go through the same steps, so their words can match. We lowercase, remove accents and split into words. We drop very common words like “the”. Team names become one short form, so Rex Regum Qeon becomes “rrq”. Version numbers like 7.39 stay whole. And no stemming, because it would turn Falcons into falcon."],
  [9,'The inverted index','soun',30,"Next, the inverted index. It works like the index at the back of a book: look up a word and get every article that uses it. For example, “rrq” appears in 922 articles, and 10 times in this one. Without an index we'd read all 13,858 articles for every search. With it, we only open the lists for the words you typed. We wrote it ourselves, with no search library."],
@@ -573,46 +881,55 @@ const SCRIPT=[
  [15,'What happens during a search','kong',35,"Here's one search from start to finish: “latest dota 2 roster changes”. On top, the normal words go to the index, and BM25 scores the text and the title. Below, the engine finds clues: “latest” turns on freshness, and “dota” tells us the game. Both meet in the final score. Then we filter, sort and show one article per story. Top ten out of 10,733 matches, in about 14 milliseconds.","Now Layeang will show how we find the same story."],
  [16,'How we find the same story','hong',30,"Different sites often report the same news, so we link those articles, with two methods. For copied text, MinHash and LSH find near-identical articles without comparing all 96 million pairs. For rewritten text, we compare the key words of articles about the same game, from different sites, within two days. This real pair shares 53 of 148 key words: a Jaccard score of 0.36. Our limit is 0.25, so it's the same story."],
  [17,'How often sites report the same story','hong',30,"So how often does it happen? Only 2.4% of articles share a story with another one: 335 out of 13,858. We expected much more. Almost every group came from the key-word method, because sites rewrite news instead of copying it. The picture is a real group: one story from three sites. We haven't checked the groups' accuracy by hand yet."],
- [18,'“latest dota 2 roster changes”','hong',20,"Here's the ranking on a real search. Plain BM25 has only one result from 2024 or later in its top ten. GGSearch has seven, because it notices “latest”. This shows the feature working. Whether it really helps is what our testing measures."],
+ [18,'“latest dota 2 roster changes”','hong',20,"Here's the ranking on a real search. Plain BM25 has only one result from 2024 or later in its top ten. GGSearch has seven, because it notices “latest”. Nothing is from 2026, because we have only one Dota 2 article from that year. This shows the feature working. Whether it really helps is what our testing measures."],
  [19,'Live demo','hong',120,[
    ["Let me show you the live site.","Open ggsearch.vercel.app."],
-   ["See the two small lines under the result count? The site tells you what it did: this sounds recent, so newer articles rank higher, and it looks like a Dota 2 question, so other games rank lower.","Search: latest Dota 2 roster changes."],
-   ["This is plain BM25 for the same search. Look at the dates: mostly 2020 to 2023.","Click “compare with plain BM25”."],
+   ["See the two small lines under the result count? The site tells you what it did: this sounds recent, so newer articles rank higher, and it looks like a Valorant question, so other games rank lower.","Search: latest Valorant roster moves."],
+   ["This is plain BM25 for the same search. Look at the dates: mostly 2020 to 2022. On GGSearch, all ten were from 2025 or 2026.","Click “compare with plain BM25”."],
    ["Now a nickname. I typed PRX, and these articles only say Paper Rex, but they still match.","Search: PRX roster."],
-   ["And here's one story from several sites, grouped together, like on my last slides.","Open a story page, or choose a game in the filter."]],"That's GGSearch live. Now Haysan will explain how we test whether it's better.","If the internet fails, stay on slide 19 and explain the screenshot: the two lines under the result count are the site explaining which rules it used."],
- [20,'How we test it','eang',40,"So how do we know it's better? We wrote 40 questions that real fans would search, like “who won TI11”. We took the top ten results of all seven versions, mixed them so we couldn't tell which version found what, and graded each one 0, 1 or 2. Then we score each version with P@10, nDCG@10 and MRR. The same-story answer is 2.4%. The freshness and nickname results are still being graded."],
+   ["And here's one story from several sites, grouped together, like on my last slides.","Open a story page, or choose a game in the filter."]],"That's GGSearch live. Now Haysan will explain how we test whether it's better.","If the internet fails, stay on slide 19 and explain the screenshot. It shows the Dota 2 search from slide 18: the two lines under the result count are the site explaining which rules it used."],
+ [20,'How we test it','eang',40,"So how do we know if it's better? We wrote 40 questions that real fans would search, like “who won TI11”. We took the top ten results of all seven versions and mixed them, so the grading couldn't favour one version. We designed the test, and an AI, Claude, graded each result 0, 1 or 2. That's 909 results. The short answers: freshness helps “latest” searches, nicknames help a little, and 2.4% of articles share a story."],
  [21,'What the three scores mean','eang',25,"Here's what the scores mean, with made-up grades. P@10: how many of the top ten are useful. Here four, so 0.40. MRR: how high the first useful result is. Second place, so one half. nDCG: are the best results at the top? A perfect order scores 1, and this one scores 0.66."],
- [22,'What we would improve next','eang',20,"GGSearch works, but it has four limits. It's not live, so next we'd crawl on a schedule. It matches exact words, so we'd try semantic search. It's English only, so we'd add Khmer news sites. And we graded it ourselves, so we'd ask other fans to grade too."],
- [23,'Thank you','eang',5,"Thank you, Mr. Natt Korat, and everyone. We're happy to take your questions."]];
-let scWho='all';
-const lines=t=>t.replace(/\b(Mr|Ms|Dr)\. /g,'$1.\u00a0').split(/(?<=[.?!])\s+(?=[A-Z“"0-9])/).map(x=>`<span>${esc(x)}</span>`).join('');
+ [22,'What we found','eang',40,"Here are the results. Grey is plain BM25. Over all 40 questions, GGSearch scores 0.79, against 0.61. The biggest gains are on nickname questions, 0.76 against 0.52, and on “latest” questions, 0.83 against 0.07. Freshness helps “latest” searches, but it makes results worse when it's always on, so we only use it when a search sounds recent. GGSearch isn't always better: it did worse on 7 of the 40, like “RRQ roster change”. The grades came from an AI and we haven't checked them yet, so we see this as an early result."],
+ [23,'What we would improve next','eang',20,"GGSearch works, but it has four limits. It's not live, and most Dota 2 articles stop in 2024, so next we'd crawl on a schedule. It matches exact words, so we'd try semantic search. It's English only, so we'd add Khmer news sites. And our test is small, only 40 questions graded by AI, so we'd ask real fans to grade and compare."],
+ [24,'Thank you','eang',5,"Thank you, Mr. Natt Korat, and everyone. We're happy to take your questions."]];
+const lines=t=>t.replace(/\b(Mr|Ms|Dr)\. /g,'$1.\u00a0').replace(/([.?!])\s+(?=[A-Z“"0-9])/g,'$1\n').split('\n').map(x=>`<span>${esc(x)}</span>`).join('');
+const SIZES=[15,17,19,21,23,25],hasHas=true;
 let fs=19;try{fs=+localStorage.getItem('gg-fs')||19}catch(e){}
-const setFs=v=>{fs=Math.min(26,Math.max(15,v));$('scList').style.setProperty('--fs',fs+'px');try{localStorage.setItem('gg-fs',fs)}catch(e){}};
-const scDlg=$('sc');
+const setFs=v=>{fs=SIZES.reduce((a,b)=>Math.abs(b-v)<Math.abs(a-v)?b:a);const r=$('fs'+fs);if(r)r.checked=true;if(!hasHas)$('scList').style.setProperty('--fs',fs+'px');try{localStorage.setItem('gg-fs',fs)}catch(e){}
+  if(!hasHas){const i=SIZES.indexOf(fs);document.querySelectorAll('.fsz label').forEach(l=>l.style.display=(l.htmlFor==='fs'+SIZES[i-1]&&l.classList.contains('dn'))||(l.htmlFor==='fs'+SIZES[i+1]&&l.classList.contains('up'))?'flex':'none');document.querySelector('.dn0').style.display=i===0?'flex':'none';document.querySelector('.up0').style.display=i===SIZES.length-1?'flex':'none'}};
+const scDlg=$('sc'),sheet=$('script');
+const card=([n,t,w,sec,tx,hand,fb])=>`<article class="sl-card" style="--who:${WHO[w][1]}"><div class="hd"><span class="no">${n}</span><span class="tt">${esc(t)}</span><span class="meta">${fmt(sec)}</span></div>${Array.isArray(tx)?`<ol>${tx.map(([say,doit])=>`<li><span class="do">${esc(doit)}</span>${esc(say)}</li>`).join('')}</ol>`:`<p class="tx">${lines(tx)}</p>`}${fb?`<p class="sc-note"><b>Backup:</b> ${esc(fb)}</p>`:''}${hand?`<div class="handoff"><small>Hand over to the next speaker</small>“${esc(hand)}”</div>`:''}</article>`;
+const rowsOf=k=>SCRIPT.filter(r=>r[2]===k);
 function drawScript(){
-  const rows=SCRIPT.filter(r=>scWho==='all'||r[2]===scWho);
-  const total=rows.reduce((a,r)=>a+r[3],0);
-  $('scSub').textContent=scWho==='all'?'What each person says, slide by slide. Say it in your own words; the times add up to 12 minutes.':`${WHO[scWho][0]}: slides ${rows[0][0]}–${rows[rows.length-1][0]}, about ${fmt(total)}. Say it in your own words.`;
-  $('scList').innerHTML=rows.map(([n,t,w,sec,tx,hand,fb])=>`<article class="sl-card" style="--who:${WHO[w][1]}"><div class="hd"><span class="no">${n}</span><span class="tt">${esc(t)}</span><span class="meta"><span class="dot" style="background:${WHO[w][1]};width:9px;height:9px;border-radius:50%;display:inline-block"></span>${WHO[w][0].split(' ')[0]} · ${fmt(sec)}</span></div>${Array.isArray(tx)?`<ol>${tx.map(([say,doit])=>`<li><span class="do">${esc(doit)}</span>${esc(say)}</li>`).join('')}</ol>`:`<p class="tx">${lines(tx)}</p>`}${fb?`<p class="sc-note"><b>Backup:</b> ${esc(fb)}</p>`:''}${hand?`<div class="handoff"><small>Hand over to the next speaker</small>“${esc(hand)}”</div>`:''}</article>`).join('');
-  [...$('scWho').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.w===scWho));
-  $('scWho').querySelector('[aria-pressed=true]')?.scrollIntoView({block:'nearest',inline:'nearest'});
+  $('scList').innerHTML=Object.entries(WHO).map(([k,[name,c]])=>{const rows=rowsOf(k),tot=rows.reduce((a,r)=>a+r[3],0);
+    return `<section class="ps-wrap" id="s-${k}" data-w="${k}" style="--who:${c}"><div class="ps"><h3>${esc(name)}<small>Slides ${rows[0][0]}–${rows[rows.length-1][0]} · about ${fmt(tot)}</small></h3><button class="nbtn pcopy" type="button" data-w="${k}"><span>Copy ${esc(name.split(' ')[0])}'s part</span></button></div>${rows.map(card).join('')}</section>`}).join('');
 }
-$('scWho').innerHTML=`<button type="button" data-w="all">Everyone</button>`+Object.entries(WHO).map(([k,[n,c]])=>`<button type="button" data-w="${k}"><span style="width:9px;height:9px;border-radius:50%;background:${c}"></span>${n.split(' ')[0]}</button>`).join('');
-$('scWho').addEventListener('click',e=>{const b=e.target.closest('button');if(b){scWho=b.dataset.w;try{localStorage.setItem('gg-who',scWho)}catch(_){};drawScript();$('scList').parentElement.scrollTop=0;scDlg.scrollTop=0}});
-try{const w=localStorage.getItem('gg-who');if(w&&(w==='all'||WHO[w]))scWho=w}catch(e){}
-const openScript=()=>{drawScript();if(scDlg.showModal)scDlg.showModal();else scDlg.setAttribute('open','')};
-$('scriptBtn').addEventListener('click',openScript);
-$('fsDown').addEventListener('click',()=>setFs(fs-2));$('fsUp').addEventListener('click',()=>setFs(fs+2));setFs(fs);
-$('scClose').addEventListener('click',()=>scDlg.close());
-scDlg.addEventListener('click',e=>{if(e.target===scDlg)scDlg.close()});
-$('scCopy').addEventListener('click',async()=>{
-  const rows=SCRIPT.filter(r=>scWho==='all'||r[2]===scWho);
-  const text=rows.map(([n,t,w,sec,tx,hand])=>`Slide ${n}: ${t} (${WHO[w][0]}, ${fmt(sec)})\n`+(Array.isArray(tx)?tx.map(([s,d],i)=>`${i+1}. [${d}] ${s}`).join('\n'):tx)+(hand?`\nHand over: ${hand}`:'')).join('\n\n');
-  const lbl=$('scCopy').querySelector('span');
-  try{await navigator.clipboard.writeText(text);lbl.textContent='Copied'}catch(e){lbl.textContent='Copy failed'}
-  setTimeout(()=>lbl.textContent='Copy',1800);
-});
-if(location.hash==='#script')openScript();
+$('scWho').innerHTML=Object.entries(WHO).map(([k,[n,c]])=>`<a href="#s-${k}" data-w="${k}" style="--who:${c}"><i></i>${esc(n.split(' ')[0])}</a>`).join('');
+let curWho='';
+const sheetSpy=spyOn(scDlg,()=>[...$('scList').children],()=>$('scWho').getBoundingClientRect().bottom+60,s=>{
+  const w=s?s.dataset.w:'sao';if(w===curWho)return;curWho=w;
+  [...$('scWho').children].forEach(a=>{const on=a.dataset.w===w;a.classList.toggle('on',on);if(on){a.setAttribute('aria-current','true');centerIn($('scWho'),a)}else a.removeAttribute('aria-current')})});
+const sheetBar=autoHide(scDlg,v=>{scDlg.classList.toggle('show',v);if(v)scDlg.style.setProperty('--shh',document.querySelector('#sc .sh').offsetHeight+'px')});
+$('scWho').addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;e.preventDefault();sheetBar.hold();const sec=$('s-'+a.dataset.w);if(!sec)return;
+  const top=sec.offsetTop-$('scWho').offsetHeight-6;try{scDlg.scrollTo({top,behavior:'smooth'})}catch(_){scDlg.scrollTop=top}});
+const isOpen=()=>sheet.classList.contains('open');
+const openScript=()=>{sheet.classList.add('open');document.body.classList.add('lock');scDlg.scrollTop=0;sheetBar.reset();curWho='';sheetSpy();setTimeout(()=>{try{$('scClose').focus({preventScroll:true})}catch(e){}},30)};
+const closeScript=()=>{sheet.classList.remove('open');document.body.classList.remove('lock');if(location.hash==='#script'){try{history.replaceState(null,'',location.pathname+location.search)}catch(e){location.hash='_'}}try{$('scriptBtn').focus({preventScroll:true})}catch(e){}};
+$('scriptBtn').addEventListener('click',e=>{e.preventDefault();openScript()});
+document.querySelectorAll('#script a[href="#_"]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();closeScript()}));
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&isOpen())closeScript()});
+addEventListener('hashchange',()=>{if(location.hash==='#script')openScript()});
+let scWho='all';
+document.querySelectorAll('.fsr').forEach(r=>r.addEventListener('change',()=>{if(r.checked)setFs(+r.value)}));setFs(fs);
+
+const textOf=rows=>rows.map(([n,t,w,sec,tx,hand])=>`Slide ${n}: ${t} (${WHO[w][0]}, ${fmt(sec)})\n`+(Array.isArray(tx)?tx.map(([s,d],i)=>`${i+1}. [${d}] ${s}`).join('\n'):tx)+(hand?`\nHand over: ${hand}`:'')).join('\n\n');
+async function copyText(text,lbl){const old=lbl.textContent;let ok=false;
+  try{await navigator.clipboard.writeText(text);ok=true}catch(e){try{const ta=document.createElement('textarea');ta.value=text;ta.setAttribute('readonly','');ta.style.cssText='position:fixed;top:0;left:0;opacity:0';document.body.appendChild(ta);ta.select();ta.setSelectionRange(0,text.length);ok=document.execCommand('copy');ta.remove()}catch(_){}}
+  lbl.textContent=ok?'Copied':'Copy failed';setTimeout(()=>lbl.textContent=old,1800)}
+$('scCopy').addEventListener('click',()=>copyText(textOf(SCRIPT),$('scCopy').querySelector('span')));
+$('scList').addEventListener('click',e=>{const b=e.target.closest('.pcopy');if(b)copyText(textOf(rowsOf(b.dataset.w)),b.querySelector('span'))});
+drawScript();sheetSpy();if(location.hash==='#script')openScript();
 
 /* glossary */
 const gl=[
@@ -641,5 +958,6 @@ const gl=[
 $('gl').innerHTML=gl.map(([t,d])=>`<dt>${t}</dt><dd>${d}</dd>`).join('');
 }
 </script>
-</body>
-</html>
+
+
+</body></html>
