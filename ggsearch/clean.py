@@ -1,12 +1,3 @@
-"""Turn raw crawl output into clean articles.
-
-Reads data/raw/*.jsonl, writes data/processed/articles.jsonl with one
-article per line:
-
-    id, url, source, game, kind, title, date, text, words, image, logo, label
-
-    python -m ggsearch.clean
-"""
 import hashlib
 import json
 import re
@@ -20,7 +11,7 @@ import lxml.html
 
 ROOT = Path(__file__).resolve().parents[1]
 RAW_DIR = ROOT / "data" / "raw"
-# article url -> main photo, for rows crawled before the spiders saved it (scripts/backfill_images.py)
+# Photos recovered for articles crawled before spiders stored image URLs.
 IMAGES = RAW_DIR / "images.json"
 OUT = ROOT / "data" / "processed" / "articles.jsonl"
 
@@ -28,7 +19,7 @@ MIN_WORDS = 50
 
 BLOCKS = {"p", "h1", "h2", "h3", "h4", "h5", "li", "blockquote", "tr", "pre"}
 
-# things inside the article body that aren't the article
+# Elements that add noise instead of article content.
 DROP = (
     "//script | //style | //noscript | //iframe | //figcaption"
     # vlr: team/player links carry a hidden hover card with the whole roster
@@ -39,18 +30,17 @@ DROP = (
     " or contains(@class, 'tiktok-embed')]"
 )
 
-# promo / byline lines, matched at the start of a paragraph
+# Promotional, byline, and related-content paragraphs to remove.
 BOILERPLATE = re.compile(
     r"^(read more|also read|related:|follow one esports|by:|photo:|image credit"
     r"|for (dota 2|mlbb|mobile legends|valorant) (match results|news)"
     r"|subscribe to|join our)",
     re.IGNORECASE,
 )
-# a paragraph that's just a photo caption, e.g. "Sacy with the trophy. (Photo by X/Riot Games)"
+# Photo captions are not part of the article text.
 CAPTION = re.compile(r"\((photo|image)s? (by|from|credit|courtesy)[^)]*\)\s*$", re.IGNORECASE)
 
-# rough guess at hero guides / build pages, which ONE Esports has a lot of.
-# kept in the index but marked, so we can filter or down-weight them later
+# Guide and build pages stay in the index but are marked so the app can filter them.
 GUIDE_TITLE = re.compile(
     r"\b(guide|best builds?|counter|counters to|tier list|how to|best heroes|emblems?|combos"
     r"|watch order|redeem codes?|skins?)\b",
@@ -58,7 +48,7 @@ GUIDE_TITLE = re.compile(
 )
 
 
-# a block that is nothing but one link this long is a "related article" headline
+# Long blocks containing only one link are usually related-article headlines.
 LINK_ONLY_WORDS = 6
 
 
@@ -74,7 +64,7 @@ def is_link_only(el, text):
 
 
 def html_to_text(html):
-    """Article html -> plain text, one paragraph per line."""
+    """Convert article HTML to plain text, keeping one paragraph per line."""
     if not html or not html.strip():
         return ""
     root = lxml.html.fragment_fromstring(html, create_parent="div")
@@ -99,9 +89,9 @@ def html_to_text(html):
     return "\n".join(paras)
 
 
-# promo banners link out to these ("join our Telegram"), never article photos
+# Promotional banners often link to these sites, not to article photos.
 PROMO_LINK = re.compile(r"(t\.me|telegram|discord|twitter\.com|x\.com|facebook|instagram|tiktok|youtube)", re.IGNORECASE)
-# the same picture on more than this many articles is a banner or logo, not a photo
+# A widely reused image is probably a banner or logo, not an article photo.
 MAX_IMAGE_REUSE = 3
 
 
@@ -130,7 +120,7 @@ def first_image(html):
     return None
 
 
-# words headlines leave out of a team's name: "G2 Esports" -> "G2", "Team Liquid" -> "Liquid"
+# Words that can be removed when matching a team name in a headline.
 TEAM_WORDS = re.compile(r"^Team | (Esports|eSports|Gaming|Clan|DIVISION)$")
 TEAM_SHORT = {"Natus Vincere": "NAVI", "FunPlus Phoenix": "FPX", "Paper Rex": "PRX", "KIWOOM DRX": "DRX",
               "100 Thieves": "100T", "Ninjas in Pyjamas": "NiP", "DetonatioN FocusMe": "DFM"}
@@ -142,7 +132,7 @@ def plain(text):
 
 
 def title_position(name, title):
-    """Where a headline names this team, by full name, short name or initials. None if it doesn't."""
+    """Return where a team name first appears in a title, or ``None``."""
     name, title = plain(name), plain(title)
     initials = "".join(c for c in name if c.isupper()) if " " in name else ""
     names = {name, TEAM_WORDS.sub("", name), TEAM_SHORT.get(name, "")} | ({initials} if len(initials) > 2 else set())
@@ -173,9 +163,7 @@ def linked_teams(html):
 
 
 def team_logo(html, title=""):
-    """Logo of the team a vlr article is about, or None. The team named earliest in the title
-    wins. With none in the title, it has to be the only team in the article: one logo on a story
-    about the whole league would mislead."""
+    """Find the most relevant team logo for a VLR article, if available."""
     logos = []
     for name, src in linked_teams(html):
         if src:
@@ -188,8 +176,7 @@ def team_logo(html, title=""):
 
 
 def card_label(html, title="", event=None):
-    """Words for the card of a vlr article when its picture doesn't load: the team named earliest
-    in the title, else the event ("VCT 2026: Pacific Stage 2" -> "Pacific Stage 2"), else None."""
+    """Return a team or event name to show when an article image is unavailable."""
     spots = [(spot, name) for name, _ in linked_teams(html) if (spot := title_position(name, title)) is not None]
     if spots:
         return min(spots)[1]
@@ -198,7 +185,7 @@ def card_label(html, title="", event=None):
 
 
 def parse_date(value):
-    """Any ISO-ish date from the crawlers -> 'YYYY-MM-DDTHH:MM:SSZ' in UTC, or None."""
+    """Normalize a crawler date to UTC, or return ``None`` if it is invalid."""
     if not value:
         return None
     try:
@@ -211,7 +198,7 @@ def parse_date(value):
 
 
 def url_key(url):
-    """Same article with a different query string or trailing slash -> same key."""
+    """Create a stable key so URL variants count as the same article."""
     parts = urlsplit(url)
     return f"{parts.netloc.removeprefix('www.')}{parts.path.rstrip('/')}".lower()
 
@@ -232,13 +219,13 @@ def clean_row(row, photos=None):
         "date": parse_date(row.get("date")),
         "text": text,
         "words": len(text.split()),
-        # the article's main photo if we have it, else the first picture in the text
+        # Prefer the crawler's main photo, then a recovered photo, then the first inline image.
         "image": row.get("image") or (photos or {}).get(row["url"]) or first_image(row.get("html")),
-        # shown when there's no photo
+        # Used as a fallback when no photo is available.
         "logo": team_logo(row.get("html"), title),
-        # written on the card when no picture loads
+        # Displayed on the card if the image cannot be loaded.
         "label": card_label(row.get("html"), title, row.get("event")),
-        # kept until main() has checked for overused pictures, then dropped
+        # Temporary value used to detect overused images.
         "_inline": first_image(row.get("html")),
     }
 
@@ -273,8 +260,7 @@ def main():
         else:
             kept.append(art)
 
-    # a picture on many articles is a banner or event logo: use the article's own first
-    # picture instead if that one is unique enough, else a team logo, else keep the shared one
+    # Replace images reused across many articles with a more specific image when possible.
     reuse = Counter(a["image"] for a in kept if a["image"])
     reuse.update(a["_inline"] for a in kept if a["_inline"] and a["_inline"] != a["image"])
     for art in kept:
