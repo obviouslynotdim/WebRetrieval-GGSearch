@@ -195,8 +195,9 @@ Adds three fields to every article in `data/processed/articles.jsonl`:
   published within 2 days, sharing at least 25% of key words in the title and opening
 - `is_rep`: true for the earliest article in its story; results can show that one and fold the rest
 
-Finding so far: copied text barely exists in our sources (about 1% of articles share a story),
-so MinHash alone would miss almost every cross-site story. See `notebooks/02_duplicates_analysis.ipynb`.
+Finding so far: copied text barely exists in our sources (MinHash finds 20 articles, all
+same-site templates), and only 2.4% of articles share a story with another one. MinHash alone
+would miss every cross-site story. See `notebooks/02_duplicates_analysis.ipynb`.
 
 ## Index and search
 
@@ -288,7 +289,7 @@ copies). `data/raw/` and `crawler/.scrapy/` aren't needed.
 
 ## Evaluation
 
-Results go in [docs/results.md](docs/results.md) once the questions are judged.
+Results are in [docs/results.md](docs/results.md). They use grades made by an AI (Claude), not by the team.
 
 40 test questions and the scripts to judge and score them are in `eval/`. Grades
 go in `eval/judgments.csv`. See [eval/README.md](eval/README.md) for the steps and judging rules.
